@@ -384,7 +384,7 @@
   <script>
     const CORRECT_PIN = "18";
     const NEXT_PAGE = "surprise.html";
-    const CACHE_NAME = "angrybird-media-v9";
+    const CACHE_NAME = "angrybird-media-v10";
 
     const HAPTICS_OK = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
     function haptic(pat) {
@@ -405,7 +405,6 @@
     const PRELOAD_MEDIA = [
       "us.jpg",
       "REPLACE_WITH_LEFT_HEART_LINK.png", "REPLACE_WITH_RIGHT_HEART_LINK.png", "REPLACE_WITH_WHOLE_HEART_LINK.png",
-      "until.mp3", "bgm.mp3",
       "1.jpg", "3.jpg", "4.jpg", "6.jpg", "8.jpg",
       "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg",
       "16.jpg", "17.jpg", "18.jpg", "19.jpg", "20.jpg", "21.jpg",
@@ -432,7 +431,7 @@
 
       if (isHttp && "serviceWorker" in navigator) {
         try {
-          const reg = await navigator.serviceWorker.register("./sw.js?v=9", { scope: "./" });
+          const reg = await navigator.serviceWorker.register("./sw.js?v=10", { scope: "./" });
           if (reg && typeof reg.update === "function") reg.update().catch(() => {});
         } catch (_) {}
       }
@@ -1139,8 +1138,7 @@
 
       function removeUnlock() {
         window.removeEventListener("pointerdown", onGesture, true);
-        window.removeEventListener("touchstart", onGesture, true);
-        window.removeEventListener("click", onGesture, true);
+          window.removeEventListener("click", onGesture, true);
         window.removeEventListener("keydown", onGesture, true);
       }
 
@@ -1164,7 +1162,6 @@
       }
 
       window.addEventListener("pointerdown", onGesture, { capture: true, passive: true });
-      window.addEventListener("touchstart", onGesture, { capture: true, passive: true });
       window.addEventListener("click", onGesture, { capture: true, passive: true });
       window.addEventListener("keydown", onGesture, { capture: true, passive: true });
 

@@ -6,13 +6,14 @@
   <title>Kuhu's Photo Album 🎀💗</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-deep: #0e0208;
       --rose-main: #ff4d8d;
       --rose-soft: #ff9ec2;
       --rose-gold: #ffdce9;
+      --champagne: #ffe3bc;
       --text-main: #fff6fa;
       --text-muted: rgba(255, 224, 236, 0.72);
     }
@@ -33,17 +34,28 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: var(--bg-deep);
+      background-color: #0e0208;
       color: var(--text-main);
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       touch-action: manipulation;
     }
 
-    /* Deep Royal Velvet-Pink Atmosphere */
-    body {
+    /* Shared Single-Page Stage Views (Only Active Stage Is Mounted & Animating) */
+    .stage-view {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       min-height: 100dvh;
-      position: relative;
+      display: none;
+      overflow: hidden;
+    }
+
+    .stage-view.is-mounted {
       display: flex;
+    }
+
+    #view-album {
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
@@ -54,6 +66,35 @@
         radial-gradient(circle at 50% 46%, #2c071a 0%, #100209 100%);
     }
 
+    #view-game {
+      background: #0e0208;
+      touch-action: none;
+    }
+
+    #view-outro {
+      background: #000000;
+      font-family: "Cinzel", Georgia, serif;
+    }
+
+    /* Smooth Crossfade Veil Between Album -> Game -> Outro (Zero Reload!) */
+    #chapterVeil {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #060104;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #chapterVeil.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* =====================================================================
+       VIEW 1 STYLES: KUHU'S PHOTO ALBUM
+       ===================================================================== */
     /* Single 60fps Canvas: 2x Parallax Rising 💗 Hearts + Dynamic Aura + Keepsake Showcase + Mirror Reflection + Zoom */
     #albumCanvas {
       position: fixed;
@@ -568,115 +609,802 @@
       text-transform: uppercase;
       color: rgba(255, 224, 238, 0.56);
     }
+  
 
-    .exit-veil {
+    /* =====================================================================
+       VIEW 2 STYLES: SLING TO BEETROOT (5 STAGES)
+       ===================================================================== */
+    #gameCanvas {
       position: fixed;
       inset: 0;
-      z-index: 70;
-      background: radial-gradient(circle at 50% 50%, #2a0718 0%, #0e0208 100%);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+      cursor: grab;
     }
 
-    .exit-veil.active {
+    #gameCanvas.pulling {
+      cursor: grabbing;
+    }
+
+    /* =====================================================================
+       CHARACTER INTRO CUTSCENE (RED ANGRYBIRD ⚡ -> BEETROOT 🎀)
+       ===================================================================== */
+    #introOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 77, 141, 0.24) 0%, transparent 48%),
+        radial-gradient(circle at 78% 82%, rgba(190, 20, 92, 0.30) 0%, transparent 50%),
+        radial-gradient(circle at 50% 48%, #280618 0%, #0d0207 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.68s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #introOverlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-profile {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      opacity: 0;
+      transform: scale(0.84);
+    }
+
+    .intro-avatar-ring {
+      width: 9.2rem;
+      height: 9.2rem;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #ffe5c2, #ff4d8d, #d81b60);
+      box-shadow: 0 0 2.4rem rgba(255, 77, 141, 0.58), 0 0.8rem 2rem rgba(0, 0, 0, 0.65);
+    }
+
+    .intro-avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #1b0410;
+      display: block;
+    }
+
+    .intro-name {
+      font-family: "Pacifico", cursive;
+      font-size: 2.3rem;
+      color: #ff9ec9;
+      text-shadow: 0 0 1.2rem rgba(255, 77, 141, 0.78);
+    }
+
+    .intro-role {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 238, 0.74);
+    }
+
+    /* =====================================================================
+       SLEEK COUTURE FLOATING HUD
+       ===================================================================== */
+    .game-hud {
+      position: fixed;
+      top: max(0.75rem, env(safe-area-inset-top));
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 0 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      pointer-events: none;
+    }
+
+    .hud-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.14rem;
+    }
+
+    .hud-title {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.32rem;
+      white-space: nowrap;
+    }
+
+    .hud-script {
+      font-family: "Pacifico", cursive;
+      font-size: clamp(1.28rem, 4.5vw, 1.8rem);
+      color: #ff9ec9;
+      transform: rotate(-2deg);
+      display: inline-block;
+      text-shadow: 0 0 0.85rem rgba(255, 77, 141, 0.72);
+    }
+
+    .hud-main {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.06rem, 3.9vw, 1.5rem);
+      background: linear-gradient(135deg, #ffffff 15%, #ffdce9 65%, #ff95bf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stage-label {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.64rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(255, 214, 232, 0.78);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 0.48rem;
+      pointer-events: auto;
+    }
+
+    .stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.28rem;
+      padding: 0.34rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(22, 4, 14, 0.78);
+      border: 1px solid rgba(255, 206, 226, 0.38);
+      font-size: 0.86rem;
+      box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-star {
+      opacity: 0.24;
+      transform: scale(0.86);
+      transition: opacity 0.26s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      display: inline-block;
+    }
+
+    .hud-star.lit {
+      opacity: 1;
+      transform: scale(1.14);
+      filter: drop-shadow(0 0 6px rgba(255, 110, 175, 0.9));
+    }
+
+    .reset-btn {
+      padding: 0.38rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 206, 226, 0.40);
+      background: rgba(22, 4, 14, 0.82);
+      color: #ffe4f0;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, background 0.18s ease;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 77, 141, 0.5);
+    }
+
+    /* Dynamic Bottom Prompt Pill (Pull Hint -> Mid-Air ⚡ Boost Badge!) */
+    .bottom-pill {
+      position: fixed;
+      bottom: max(0.9rem, env(safe-area-inset-bottom) + 0.35rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 18;
+      padding: 0.42rem 1.05rem;
+      border-radius: 999px;
+      background: rgba(22, 4, 14, 0.72);
+      border: 1px solid rgba(255, 206, 226, 0.28);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 226, 238, 0.82);
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.3s ease, border-color 0.25s ease, color 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bottom-pill.boost-ready {
+      border-color: rgba(255, 227, 178, 0.78);
+      color: #ffe9c4;
+      background: rgba(46, 12, 26, 0.88);
+      box-shadow: 0 0 1.2rem rgba(255, 198, 120, 0.38);
+      transform: translateX(-50%) scale(1.04);
+    }
+
+    .bottom-pill.hidden {
+      opacity: 0;
+    }
+
+    /* Stage Clear / Final Reunion Banner */
+    .reunion-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 32;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.92);
+      transition: opacity 0.38s ease, transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reunion-banner.show {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .reunion-card {
+      padding: 1.35rem 2.2rem;
+      border-radius: 1.6rem;
+      background: linear-gradient(155deg, rgba(46, 10, 29, 0.94), rgba(16, 3, 10, 0.96));
+      border: 1.5px solid rgba(255, 214, 232, 0.68);
+      box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, 0.75), 0 0 2.6rem rgba(255, 77, 141, 0.42);
+    }
+
+    .reunion-title {
+      font-family: "Pacifico", cursive;
+      font-size: clamp(1.9rem, 7vw, 2.85rem);
+      color: #ff9ec9;
+      text-shadow: 0 0 1.2rem rgba(255, 77, 141, 0.82);
+      margin-bottom: 0.25rem;
+    }
+
+    .reunion-sub {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: #ffe8f2;
+    }
+
+    .reunion-stars {
+      margin-top: 0.58rem;
+      font-size: 1.4rem;
+      letter-spacing: 0.34rem;
+    }
+  
+
+    /* =====================================================================
+       VIEW 3 STYLES: ENDING NOTE & FIREWORKS
+       ===================================================================== */
+    /* Single 60fps Canvas: Delicate Warm Fireflies + Multi-Wave Heart & Stardust Fireworks */
+    #finaleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .text-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.8rem;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .line-wrap {
+      max-width: min(38rem, 90vw);
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.96);
+    }
+
+    /* High-Intensity Luminous White Cinema Typography */
+    .credit-text {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.3rem, 5.2vw, 2.65rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      line-height: 1.48;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 0 14px rgba(255, 255, 255, 0.55),
+        0 0 34px rgba(255, 198, 222, 0.34);
+    }
+
+    /* Radiant Rose-Gold Stats (51 days, 148 hours, 1,84,960 letters) */
+    .credit-text.is-stat {
+      font-size: clamp(1.85rem, 7.4vw, 3.6rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 10%, #ffe6c8 50%, #ff8cb6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(255, 126, 174, 0.65));
+    }
+
+    /* Grand Luminous "I LOVE YOU" Finale */
+    .credit-text.is-final {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(2.6rem, 10.5vw, 5.4rem);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      color: #ff7ba2;
+      text-shadow:
+        0 0 18px rgba(255, 210, 228, 0.96),
+        0 0 44px rgba(255, 77, 141, 0.88),
+        0 0 92px rgba(255, 168, 120, 0.52);
+      animation: finalHeartbeat 3s ease-in-out infinite;
+    }
+
+    @keyframes finalHeartbeat {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.035); }
+    }
+
+    .replay-btn {
+      position: fixed;
+      bottom: max(1.6rem, env(safe-area-inset-bottom) + 0.8rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 0.55rem 1.35rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 214, 226, 0.3);
+      background: rgba(16, 4, 10, 0.6);
+      color: rgba(255, 228, 236, 0.68);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .replay-btn.visible {
       opacity: 1;
       pointer-events: auto;
     }
+
+    .replay-btn:hover,
+    .replay-btn:active {
+      color: #ffffff;
+      border-color: rgba(255, 180, 206, 0.75);
+    }
+  
   </style>
   <link rel="stylesheet" href="sharp.css">
 </head>
 <body>
 
-  <canvas id="albumCanvas"></canvas>
-  <audio id="albumAudio" src="bgm.mp3" preload="auto" loop></audio>
+  <!-- ONE Continuous bgm.mp3 Audio Element Across Album -> 5-Stage Game -> Ending Note! -->
+  <audio id="albumAudio" src="bgm.mp3" preload="auto" playsinline loop></audio>
 
-  <!-- Opening Title Reveal -->
-  <section id="introStage" aria-label="Album intro">
-    <div class="intro-kicker" id="introKicker">FOR MY FAVORITE PERSON 🎀</div>
-    <h1 class="intro-headline" id="introHeadline">EVERY PHOTO HOLDS A MEMORY</h1>
-  </section>
+  <div id="chapterVeil"></div>
 
-  <!-- Couture Header: "Kuhu's" in Bubbly Cursive + "Photo Album 🎀" -->
-  <header class="album-header" id="albumHeader">
-    <h1 class="album-title">
-      <span class="kuhu-script">Kuhu's</span>
-      <span class="album-main-words">Photo Album</span>
-      <span class="album-bow">🎀</span>
-    </h1>
-    <div class="count-pill" id="countPill">01 / 24</div>
-  </header>
+  <!-- =====================================================================
+       VIEW 1: KUHU'S PHOTO ALBUM (24 PHOTOS + MINI VINYL PLAYER)
+       ===================================================================== -->
+  <div class="stage-view" id="view-album">
+    <canvas id="albumCanvas"></canvas>
 
-  <!-- Pure Uninterrupted Photo Stage (Zero Captions / Zero One-Liners) -->
-  <main class="album-stage" id="albumStage"></main>
+    <section id="introStage" aria-label="Album intro">
+      <div class="intro-kicker" id="introKicker">FOR MY FAVORITE PERSON 🎀</div>
+      <h1 class="intro-headline" id="introHeadline">EVERY PHOTO HOLDS A MEMORY</h1>
+    </section>
 
-  <!-- Bottom Cluster: Strict 1-Step Controls + Mini-Vinyl Player -->
-  <footer class="bottom-cluster" id="bottomCluster">
-    <div class="controls-and-player">
-      <div class="nav-group">
-        <button type="button" class="nav-btn" id="prevBtn" aria-label="Previous photo">
-          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-        <div class="dots-row" id="dotsRow"></div>
-        <button type="button" class="nav-btn" id="nextBtn" aria-label="Next photo">
-          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
-        <button type="button" class="game-cta-btn" id="gameCtaBtn">
-          <span>Play Game 💘</span>
-          <span>→</span>
-        </button>
-      </div>
+    <header class="album-header" id="albumHeader">
+      <h1 class="album-title">
+        <span class="kuhu-script">Kuhu's</span>
+        <span class="album-main-words">Photo Album</span>
+        <span class="album-bow">🎀</span>
+      </h1>
+      <div class="count-pill" id="countPill">01 / 24</div>
+    </header>
 
-      <!-- Docked Mini-Vinyl + Live 60fps Heartbeat Waveform Player -->
-      <section class="vinyl-dock" aria-label="Album music player">
-        <div class="vinyl-disc-wrap" aria-hidden="true">
-          <div class="vinyl-disc" id="vinylDisc"></div>
+    <main class="album-stage" id="albumStage"></main>
+
+    <footer class="bottom-cluster" id="bottomCluster">
+      <div class="controls-and-player">
+        <div class="nav-group">
+          <button type="button" class="nav-btn" id="prevBtn" aria-label="Previous photo">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <div class="dots-row" id="dotsRow"></div>
+          <button type="button" class="nav-btn" id="nextBtn" aria-label="Next photo">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+          <button type="button" class="game-cta-btn" id="gameCtaBtn">
+            <span>Play Game 💘</span>
+            <span>→</span>
+          </button>
         </div>
 
-        <div class="vinyl-meta">
-          <div class="track-head">
-            <div class="track-title">FOR MY KUHU 💗</div>
-            <div class="track-times"><span id="timeCur">00:00</span> / <span id="timeTotal">02:15</span></div>
+        <section class="vinyl-dock" aria-label="Album music player">
+          <div class="vinyl-disc-wrap" aria-hidden="true">
+            <div class="vinyl-disc" id="vinylDisc"></div>
           </div>
 
-          <div class="wave-scrubber" id="waveScrubber" role="slider" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <canvas id="waveCanvas"></canvas>
-            <div class="scrub-rail">
-              <div class="scrub-fill" id="scrubFill"></div>
-              <div class="scrub-thumb" id="scrubThumb"></div>
+          <div class="vinyl-meta">
+            <div class="track-head">
+              <div class="track-title">FOR MY KUHU 💗</div>
+              <div class="track-times"><span id="timeCur">00:00</span> / <span id="timeTotal">02:15</span></div>
+            </div>
+
+            <div class="wave-scrubber" id="waveScrubber" role="slider" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <canvas id="waveCanvas"></canvas>
+              <div class="scrub-rail">
+                <div class="scrub-fill" id="scrubFill"></div>
+                <div class="scrub-thumb" id="scrubThumb"></div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <button type="button" class="play-btn" id="playPauseBtn" aria-label="Play or pause song">
-          <svg id="playIcon" viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20"></polygon></svg>
-          <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4.5" height="16" rx="1"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect></svg>
-        </button>
-      </section>
+          <button type="button" class="play-btn" id="playPauseBtn" aria-label="Play or pause song">
+            <svg id="playIcon" viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20"></polygon></svg>
+            <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4.5" height="16" rx="1"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect></svg>
+          </button>
+        </section>
+      </div>
+    </footer>
+
+    <div class="zoom-bar" id="zoomBar" aria-hidden="true">
+      <div class="zoom-bar-hint">Tap anywhere to return</div>
     </div>
-  </footer>
-
-  <!-- Caption-Free Fullscreen Zoom Hint -->
-  <div class="zoom-bar" id="zoomBar" aria-hidden="true">
-    <div class="zoom-bar-hint">Tap anywhere to return</div>
   </div>
 
-  <div class="exit-veil" id="exitVeil"></div>
+  <!-- =====================================================================
+       VIEW 2: SLING TO BEETROOT (5 STAGES)
+       ===================================================================== -->
+  <div class="stage-view" id="view-game">
+    <canvas id="gameCanvas"></canvas>
+
+    <section id="introOverlay">
+      <div id="introAngry" class="intro-profile">
+        <div class="intro-avatar-ring"><img src="./bird-red.jpg" alt="Angrybird" /></div>
+        <div class="intro-name">Angrybird ⚡</div>
+        <div class="intro-role">PULL · LAUNCH · TAP TO BOOST</div>
+      </div>
+      <div id="introBeet" class="intro-profile">
+        <div class="intro-avatar-ring"><img src="./beetroot.jpg" alt="Beetroot" /></div>
+        <div class="intro-name">Beetroot 🎀</div>
+        <div class="intro-role">WAITING ACROSS THE SKY</div>
+      </div>
+    </section>
+
+    <header class="game-hud">
+      <div class="hud-left">
+        <div class="hud-title">
+          <span class="hud-script">Sling</span>
+          <span class="hud-main">To Beetroot 💘</span>
+        </div>
+        <div class="stage-label" id="stageLabel">STAGE 1 / 5 · VELVET SKY</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stars-pill" aria-label="Collected hearts">
+          <span class="hud-star" id="hudS0">💗</span>
+          <span class="hud-star" id="hudS1">💗</span>
+          <span class="hud-star" id="hudS2">💗</span>
+        </div>
+        <button type="button" class="reset-btn" id="resetBtn">Reset ↻</button>
+      </div>
+    </header>
+
+    <div class="bottom-pill" id="bottomPill">Pull Angrybird back &amp; release 💘</div>
+
+    <div class="reunion-banner" id="reunionBanner" aria-live="polite">
+      <div class="reunion-card">
+        <div class="reunion-title" id="reunionTitle">Reunited! 💗</div>
+        <div class="reunion-sub" id="reunionSub">STAGE 2 · CLOUD BOUNCE</div>
+        <div class="reunion-stars" id="reunionStars">💗 💗 💗</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       VIEW 3: ENDING NOTE & FIREWORKS
+       ===================================================================== -->
+  <div class="stage-view" id="view-outro">
+    <canvas id="finaleCanvas"></canvas>
+
+    <main class="text-stage">
+      <div class="line-wrap" id="lineWrap">
+        <div class="credit-text" id="creditText"></div>
+      </div>
+    </main>
+
+    <button type="button" class="replay-btn" id="replayBtn">Replay Journey ↻</button>
+  </div>
 
   <script>
+    // Immediately purge any old v1-v9 caches that cached MP3s via SW
     (function purgeOldCaches() {
       if (!("caches" in window)) return;
       caches.keys().then((keys) => {
         keys.forEach((k) => {
-          if (k !== "angrybird-media-v9" && k.startsWith("angrybird-")) caches.delete(k);
+          if (k !== "angrybird-media-v10" && k.startsWith("angrybird-")) caches.delete(k);
         });
       }).catch(() => {});
     })();
 
-    const NEXT_PAGE = "game.html";
+    const HAPTICS_OK = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+    function haptic(p) { if (HAPTICS_OK) try { navigator.vibrate(p); } catch (_) {} }
 
-    // 16 Curated Real Photos (Zero Captions / Zero One-Liners)
-    const PHOTOS = [
+    function isDesktop() {
+      return window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768;
+    }
+
+    function getOptimalDpr() {
+      const raw = window.devicePixelRatio || 1;
+      return isDesktop() ? Math.max(1.5, Math.min(raw, 2)) : Math.min(raw, 2);
+    }
+
+    // =========================================================================
+    // MASTER CONTINUOUS AUDIO ENGINE (bgm.mp3 — NEVER STOPS ACROSS ALL 3 VIEWS!)
+    // =========================================================================
+    const SharedBGM = (function initSharedBGM() {
+      const bgAudio = document.getElementById("albumAudio");
+      const vinylDisc = document.getElementById("vinylDisc");
+      const waveCanvas = document.getElementById("waveCanvas");
+      const wCtx = waveCanvas.getContext("2d", { alpha: true });
+      const waveScrubber = document.getElementById("waveScrubber");
+      const scrubFill = document.getElementById("scrubFill");
+      const scrubThumb = document.getElementById("scrubThumb");
+      const timeCur = document.getElementById("timeCur");
+      const timeTotal = document.getElementById("timeTotal");
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const playIcon = document.getElementById("playIcon");
+      const pauseIcon = document.getElementById("pauseIcon");
+
+      const WAVE_BARS = [
+        0.24, 0.42, 0.68, 0.92, 0.56, 0.30, 0.22, 0.48, 0.80, 0.98, 0.62,
+        0.34, 0.20, 0.38, 0.64, 0.86, 0.54, 0.28, 0.18, 0.46, 0.76, 0.95,
+        0.60, 0.36, 0.24, 0.52, 0.84, 0.96, 0.66, 0.40, 0.22, 0.44, 0.72,
+        0.90, 0.58, 0.32, 0.20, 0.50, 0.82, 0.94, 0.62, 0.36, 0.48, 0.74
+      ];
+
+      let waveW = 0, waveH = 0;
+      let playProgress = 0;
+      let isPlaying = false;
+      let isScrubbing = false;
+      let userPaused = false;
+      let isFadingOut = false;
+      let currentTargetVol = 0.76;
+      let playAttemptBusy = false;
+
+      bgAudio.loop = true;
+
+      function resizeWave() {
+        const rect = waveCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        waveW = rect.width;
+        waveH = rect.height;
+        const wdpr = getOptimalDpr();
+        waveCanvas.width = Math.floor(waveW * wdpr);
+        waveCanvas.height = Math.floor(waveH * wdpr);
+        wCtx.setTransform(wdpr, 0, 0, wdpr, 0, 0);
+      }
+
+      function drawWave(now) {
+        if (!waveW || !waveH) return;
+        wCtx.clearRect(0, 0, waveW, waveH);
+        const count = WAVE_BARS.length;
+        const step = waveW / count;
+        const barW = Math.max(1.5, Math.min(2.3, step * 0.42));
+        const tSec = now * 0.0052;
+
+        for (let i = 0; i < count; i++) {
+          const normPos = (i + 0.5) / count;
+          const isPast = normPos <= playProgress;
+          let hFactor = WAVE_BARS[i];
+          if (isPlaying) {
+            const nearHead = Math.exp(-Math.pow((normPos - playProgress) * 14, 2));
+            const waveRipple = 0.86 + 0.22 * Math.sin(tSec * 2.4 - i * 0.45);
+            hFactor = Math.min(1, hFactor * (isPast ? waveRipple : 0.95) + nearHead * 0.24);
+          }
+          const barH = Math.max(2.5, hFactor * (waveH - 2));
+          const x = i * step + (step - barW) / 2;
+          const y = waveH - barH;
+          wCtx.fillStyle = isPast ? "rgba(255, 224, 238, 0.95)" : "rgba(255, 198, 222, 0.34)";
+          wCtx.beginPath();
+          if (wCtx.roundRect) wCtx.roundRect(x, y, barW, barH, barW / 2);
+          else wCtx.rect(x, y, barW, barH);
+          wCtx.fill();
+        }
+      }
+
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) return "00:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function setVisualProgress(ratio) {
+        const clamped = Math.max(0, Math.min(1, ratio));
+        playProgress = clamped;
+        const pct = (clamped * 100).toFixed(2);
+        scrubFill.style.width = `${pct}%`;
+        scrubThumb.style.left = `${pct}%`;
+        waveScrubber.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
+      }
+
+      function syncUI(playing) {
+        isPlaying = playing;
+        vinylDisc.classList.toggle("spinning", playing);
+        playIcon.style.display = playing ? "none" : "block";
+        pauseIcon.style.display = playing ? "block" : "none";
+      }
+
+      function rampVolumeTo(target, durationMs = 750) {
+        currentTargetVol = target;
+        if (bgAudio.paused || isFadingOut) return;
+        const startVol = bgAudio.volume;
+        const t0 = performance.now();
+        function step(now) {
+          if (isFadingOut || bgAudio.paused) return;
+          const t = Math.min(1, (now - t0) / durationMs);
+          bgAudio.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * t));
+          if (t < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function fadeOut() {
+        isFadingOut = true;
+        removeUnlockHooks();
+        if (bgAudio.paused) return;
+        const startVol = bgAudio.volume;
+        const t0 = performance.now();
+        function step(now) {
+          const t = Math.min(1, (now - t0) / 480);
+          bgAudio.volume = Math.max(0, startVol * (1 - t));
+          if (t < 1) requestAnimationFrame(step);
+          else bgAudio.pause();
+        }
+        requestAnimationFrame(step);
+      }
+
+      function removeUnlockHooks() {
+        window.removeEventListener("pointerdown", onFirstGesture, true);
+        window.removeEventListener("click", onFirstGesture, true);
+        window.removeEventListener("keydown", onFirstGesture, true);
+      }
+
+      function tryPlay(withFade = true) {
+        if (userPaused || isFadingOut || playAttemptBusy) return;
+        if (!bgAudio.paused) {
+          syncUI(true);
+          removeUnlockHooks();
+          return;
+        }
+        playAttemptBusy = true;
+        if (withFade) bgAudio.volume = 0.08;
+        const p = bgAudio.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            playAttemptBusy = false;
+            syncUI(true);
+            removeUnlockHooks();
+            if (withFade) rampVolumeTo(currentTargetVol, 900);
+            else bgAudio.volume = currentTargetVol;
+          }).catch(() => {
+            playAttemptBusy = false;
+            syncUI(false);
+          });
+        } else {
+          playAttemptBusy = false;
+        }
+      }
+
+      function onFirstGesture(e) {
+        if (e && e.target && e.target.closest && e.target.closest("#playPauseBtn")) return;
+        if (bgAudio.paused && !userPaused && !isFadingOut) {
+          tryPlay(true);
+        }
+      }
+
+      // Clean non-conflicting gesture hooks (NO double-firing touchstart + pointerdown!)
+      window.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+      window.addEventListener("click", onFirstGesture, { capture: true, passive: true });
+      window.addEventListener("keydown", onFirstGesture, { capture: true, passive: true });
+
+      bgAudio.addEventListener("play", () => syncUI(true));
+      bgAudio.addEventListener("pause", () => syncUI(false));
+      bgAudio.addEventListener("loadedmetadata", () => {
+        timeTotal.textContent = fmtTime(bgAudio.duration);
+        resizeWave();
+      });
+      bgAudio.addEventListener("canplay", () => {
+        if (bgAudio.paused && !userPaused && !isFadingOut) tryPlay(true);
+      }, { once: true });
+      bgAudio.addEventListener("timeupdate", () => {
+        if (isScrubbing || !bgAudio.duration) return;
+        setVisualProgress(bgAudio.currentTime / bgAudio.duration);
+        timeCur.textContent = fmtTime(bgAudio.currentTime);
+        timeTotal.textContent = fmtTime(bgAudio.duration);
+      });
+      bgAudio.addEventListener("ended", () => {
+        if (isFadingOut || userPaused) return;
+        try { bgAudio.currentTime = 0; } catch (_) {}
+        bgAudio.play().catch(() => {});
+      });
+
+      playPauseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isFadingOut) return;
+        if (bgAudio.paused) {
+          userPaused = false;
+          tryPlay(true);
+        } else {
+          userPaused = true;
+          bgAudio.pause();
+        }
+      });
+
+      function seekFromX(clientX) {
+        if (!bgAudio.duration) return;
+        const r = waveScrubber.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+        setVisualProgress(ratio);
+        bgAudio.currentTime = ratio * bgAudio.duration;
+        timeCur.textContent = fmtTime(bgAudio.currentTime);
+      }
+
+      waveScrubber.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        if (!bgAudio.duration) return;
+        isScrubbing = true;
+        waveScrubber.setPointerCapture(e.pointerId);
+        seekFromX(e.clientX);
+      });
+      waveScrubber.addEventListener("pointermove", (e) => { if (isScrubbing) seekFromX(e.clientX); });
+      function endScrub(e) {
+        if (!isScrubbing) return;
+        isScrubbing = false;
+        if (waveScrubber.hasPointerCapture(e.pointerId)) waveScrubber.releasePointerCapture(e.pointerId);
+      }
+      waveScrubber.addEventListener("pointerup", endScrub);
+      waveScrubber.addEventListener("pointercancel", endScrub);
+
+      tryPlay(true);
+      return { tryPlay, rampVolumeTo, fadeOut, resizeWave, drawWave };
+    })();
+
+    // =========================================================================
+    // STAGE MODULE 1: KUHU'S PHOTO ALBUM (24 PHOTOS)
+    // =========================================================================
+    const AlbumModule = (function buildAlbumModule() {
+      const PHOTOS = [
       "1.jpg", "3.jpg", "4.jpg", "6.jpg", "27.jpg",
       "8.jpg", "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg", "16.jpg", "28.jpg",
       "17.jpg", "18.jpg", "19.jpg", "20.jpg", "21.jpg", "22.jpg", "29.jpg",
@@ -710,209 +1438,6 @@
     const nextBtn = document.getElementById("nextBtn");
     const gameCtaBtn = document.getElementById("gameCtaBtn");
     const zoomBar = document.getElementById("zoomBar");
-    const exitVeil = document.getElementById("exitVeil");
-
-    // =========================================================================
-    // 1. AUDIO ENGINE + 60FPS HEARTBEAT WAVEFORM SCRUBBER (bgm.mp3 LOOP)
-    // =========================================================================
-    const bgAudio = document.getElementById("albumAudio");
-    const vinylDisc = document.getElementById("vinylDisc");
-    const waveCanvas = document.getElementById("waveCanvas");
-    const wCtx = waveCanvas.getContext("2d", { alpha: true });
-    const waveScrubber = document.getElementById("waveScrubber");
-    const scrubFill = document.getElementById("scrubFill");
-    const scrubThumb = document.getElementById("scrubThumb");
-    const timeCur = document.getElementById("timeCur");
-    const timeTotal = document.getElementById("timeTotal");
-    const playPauseBtn = document.getElementById("playPauseBtn");
-    const playIcon = document.getElementById("playIcon");
-    const pauseIcon = document.getElementById("pauseIcon");
-
-    const WAVE_BARS = [
-      0.24, 0.42, 0.68, 0.92, 0.56, 0.30, 0.22, 0.48, 0.80, 0.98, 0.62,
-      0.34, 0.20, 0.38, 0.64, 0.86, 0.54, 0.28, 0.18, 0.46, 0.76, 0.95,
-      0.60, 0.36, 0.24, 0.52, 0.84, 0.96, 0.66, 0.40, 0.22, 0.44, 0.72,
-      0.90, 0.58, 0.32, 0.20, 0.50, 0.82, 0.94, 0.62, 0.36, 0.48, 0.74
-    ];
-
-    let waveW = 0, waveH = 0;
-    let playProgress = 0;
-    let isAudioPlaying = false;
-    let isScrubbing = false;
-    let userPausedAudio = false;
-    let isLeaving = false;
-
-    function resizeWaveCanvas() {
-      const rect = waveCanvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      waveW = rect.width;
-      waveH = rect.height;
-      const wdpr = getOptimalDpr();
-      waveCanvas.width = Math.floor(waveW * wdpr);
-      waveCanvas.height = Math.floor(waveH * wdpr);
-      wCtx.setTransform(wdpr, 0, 0, wdpr, 0, 0);
-    }
-
-    function drawHeartbeatWaveform(now) {
-      if (!waveW || !waveH) return;
-      wCtx.clearRect(0, 0, waveW, waveH);
-
-      const count = WAVE_BARS.length;
-      const step = waveW / count;
-      const barW = Math.max(1.5, Math.min(2.3, step * 0.42));
-      const tSec = now * 0.0052;
-
-      for (let i = 0; i < count; i++) {
-        const normPos = (i + 0.5) / count;
-        const isPast = normPos <= playProgress;
-        let hFactor = WAVE_BARS[i];
-
-        if (isAudioPlaying) {
-          const nearHead = Math.exp(-Math.pow((normPos - playProgress) * 14, 2));
-          const waveRipple = 0.86 + 0.22 * Math.sin(tSec * 2.4 - i * 0.45);
-          hFactor = Math.min(1, hFactor * (isPast ? waveRipple : 0.95) + nearHead * 0.24);
-        }
-
-        const barH = Math.max(2.5, hFactor * (waveH - 2));
-        const x = i * step + (step - barW) / 2;
-        const y = waveH - barH;
-        wCtx.fillStyle = isPast ? "rgba(255, 224, 238, 0.95)" : "rgba(255, 198, 222, 0.34)";
-        wCtx.beginPath();
-        if (wCtx.roundRect) wCtx.roundRect(x, y, barW, barH, barW / 2);
-        else wCtx.rect(x, y, barW, barH);
-        wCtx.fill();
-      }
-    }
-
-    function fmtTime(sec) {
-      if (!isFinite(sec) || sec < 0) return "00:00";
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function setVisualAudioProgress(ratio) {
-      const clamped = Math.max(0, Math.min(1, ratio));
-      playProgress = clamped;
-      const pct = (clamped * 100).toFixed(2);
-      scrubFill.style.width = `${pct}%`;
-      scrubThumb.style.left = `${pct}%`;
-      waveScrubber.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
-    }
-
-    function syncAudioUI(playing) {
-      isAudioPlaying = playing;
-      vinylDisc.classList.toggle("spinning", playing);
-      playIcon.style.display = playing ? "none" : "block";
-      pauseIcon.style.display = playing ? "block" : "none";
-    }
-
-    function fadeInAudio() {
-      try {
-        bgAudio.volume = 0.05;
-        const t0 = performance.now();
-        function ramp(now) {
-          const t = Math.min(1, (now - t0) / 1000);
-          bgAudio.volume = 0.05 + 0.75 * t;
-          if (t < 1 && !bgAudio.paused && !isLeaving) requestAnimationFrame(ramp);
-        }
-        requestAnimationFrame(ramp);
-      } catch (_) {}
-    }
-
-    function fadeOutAudio() {
-      try {
-        if (bgAudio.paused) return;
-        const startVol = bgAudio.volume;
-        const t0 = performance.now();
-        function ramp(now) {
-          const t = Math.min(1, (now - t0) / 560);
-          bgAudio.volume = Math.max(0, startVol * (1 - t));
-          if (t < 1) requestAnimationFrame(ramp);
-          else bgAudio.pause();
-        }
-        requestAnimationFrame(ramp);
-      } catch (_) {}
-    }
-
-    function removeAutoUnlock() {
-      window.removeEventListener("pointerdown", gestureAudioStart, true);
-      window.removeEventListener("touchstart", gestureAudioStart, true);
-      window.removeEventListener("keydown", gestureAudioStart, true);
-    }
-
-    function tryStartAudio() {
-      if (userPausedAudio || isLeaving) return;
-      const p = bgAudio.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => {
-          fadeInAudio();
-          syncAudioUI(true);
-          removeAutoUnlock();
-        }).catch(() => syncAudioUI(false));
-      }
-    }
-
-    function gestureAudioStart(e) {
-      if (e && e.target && e.target.closest && e.target.closest("#playPauseBtn")) return;
-      if (bgAudio.paused && !userPausedAudio && !isLeaving) tryStartAudio();
-    }
-
-    window.addEventListener("pointerdown", gestureAudioStart, { capture: true, passive: true });
-    window.addEventListener("touchstart", gestureAudioStart, { capture: true, passive: true });
-    window.addEventListener("keydown", gestureAudioStart, { capture: true, passive: true });
-
-    bgAudio.addEventListener("play", () => syncAudioUI(true));
-    bgAudio.addEventListener("pause", () => syncAudioUI(false));
-    bgAudio.addEventListener("loadedmetadata", () => {
-      timeTotal.textContent = fmtTime(bgAudio.duration);
-      resizeWaveCanvas();
-    });
-    bgAudio.addEventListener("timeupdate", () => {
-      if (isScrubbing || !bgAudio.duration) return;
-      setVisualAudioProgress(bgAudio.currentTime / bgAudio.duration);
-      timeCur.textContent = fmtTime(bgAudio.currentTime);
-      timeTotal.textContent = fmtTime(bgAudio.duration);
-    });
-    bgAudio.addEventListener("ended", () => {
-      if (isLeaving || userPausedAudio) return;
-      bgAudio.currentTime = 0;
-      bgAudio.play().catch(() => {});
-    });
-
-    playPauseBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (isLeaving) return;
-      if (bgAudio.paused) { userPausedAudio = false; tryStartAudio(); }
-      else { userPausedAudio = true; bgAudio.pause(); }
-    });
-
-    function seekFromX(clientX) {
-      if (!bgAudio.duration) return;
-      const r = waveScrubber.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
-      setVisualAudioProgress(ratio);
-      bgAudio.currentTime = ratio * bgAudio.duration;
-      timeCur.textContent = fmtTime(bgAudio.currentTime);
-    }
-
-    waveScrubber.addEventListener("pointerdown", (e) => {
-      e.stopPropagation();
-      if (!bgAudio.duration) return;
-      isScrubbing = true;
-      waveScrubber.setPointerCapture(e.pointerId);
-      seekFromX(e.clientX);
-    });
-    waveScrubber.addEventListener("pointermove", (e) => { if (isScrubbing) seekFromX(e.clientX); });
-    function endScrub(e) {
-      if (!isScrubbing) return;
-      isScrubbing = false;
-      if (waveScrubber.hasPointerCapture(e.pointerId)) waveScrubber.releasePointerCapture(e.pointerId);
-    }
-    waveScrubber.addEventListener("pointerup", endScrub);
-    waveScrubber.addEventListener("pointercancel", endScrub);
-
-    tryStartAudio();
 
     // =========================================================================
     // 2. PRE-CACHED 60FPS SPRITES & MUSEUM-GRADE DOUBLE-BEZEL PHOTO BAKER
@@ -1238,7 +1763,7 @@
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = "medium";
       measureStage();
-      resizeWaveCanvas();
+      SharedBGM.resizeWave();
       initParticles();
     }
 
@@ -1284,15 +1809,7 @@
       if (isLeaving) return;
       isLeaving = true;
       haptic([18, 28, 36]);
-      exitVeil.classList.add("active");
-      setTimeout(() => {
-        const cur = isFinite(bgAudio.currentTime) && bgAudio.currentTime >= 0 ? bgAudio.currentTime : 0;
-        try {
-          sessionStorage.setItem("angrybird_bgm_time", cur.toFixed(2));
-          sessionStorage.setItem("angrybird_bgm_stamp", String(Date.now()));
-        } catch (_) {}
-        window.location.href = `${NEXT_PAGE}?b=${cur.toFixed(2)}`;
-      }, 740);
+      window.switchSuperStage("game");
     }
 
     function stepByOne(delta) {
@@ -1405,7 +1922,7 @@
 
     let wheelCooldownUntil = 0;
     window.addEventListener("wheel", (e) => {
-      if (!galleryVisible || isLeaving || zoomTarget > 0) return;
+      if (!albumMounted || !galleryVisible || isLeaving || zoomTarget > 0) return;
       const now = performance.now();
       const mag = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (Math.abs(mag) < 22) return;
@@ -1419,7 +1936,7 @@
     gameCtaBtn.addEventListener("click", goToGamePage);
 
     window.addEventListener("keydown", (e) => {
-      if (!galleryVisible || isLeaving) return;
+      if (!albumMounted || !galleryVisible || isLeaving) return;
       if (e.key === "Escape" && (zoomTarget > 0 || zoomProgress > 0.1)) { closeZoom(); return; }
       if (zoomTarget > 0) return;
       if (e.key === "ArrowRight") stepByOne(1);
@@ -1475,7 +1992,7 @@
     }
 
     function render(now) {
-      if (document.hidden) { rafId = null; return; }
+      if (!albumMounted || document.hidden) { rafId = null; return; }
       const dtMs = Math.min(34, Math.max(1, now - lastNow));
       const dt = dtMs / 16.667;
       const dtSec = dtMs / 1000;
@@ -1669,55 +2186,2149 @@
         }
       }
 
-      drawHeartbeatWaveform(now);
+      SharedBGM.drawWave(now);
 
       ctx.globalAlpha = 1;
       rafId = requestAnimationFrame(render);
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-      } else if (!rafId) {
+
+      let albumMounted = false;
+      let isLeaving = false;
+
+      function mount() {
+        albumMounted = true;
+        isLeaving = false;
+        document.getElementById("view-album").classList.add("is-mounted");
+        document.title = "Kuhu's Photo Album 🎀💗";
+        resize();
+        updateHUD();
         lastNow = performance.now();
         rafId = requestAnimationFrame(render);
+        bootAlbum();
+      }
+
+      function unmount() {
+        albumMounted = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        document.getElementById("view-album").classList.remove("is-mounted");
+      }
+
+      function onVisibility(hidden) {
+        if (!albumMounted) return;
+        if (hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          lastNow = performance.now();
+          rafId = requestAnimationFrame(render);
+        }
+      }
+
+      async function bootAlbum() {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        if (document.fonts && document.fonts.ready) {
+          await Promise.race([document.fonts.ready, wait(400)]);
+        }
+        await wait(160);
+        if (!albumMounted) return;
+
+        introKicker.animate(
+          [{ opacity: 0, transform: "translate3d(0, 8px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }],
+          { duration: 850, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        );
+        const aIn = introHeadline.animate(
+          [{ opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.95)" }, { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }],
+          { duration: 1050, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        );
+        await aIn.finished;
+
+        await Promise.all([wait(1200), Promise.race([resolvers[0].promise, wait(1500)])]);
+        if (!albumMounted) return;
+
+        introStage.classList.add("hidden");
+        measureStage();
+        SharedBGM.resizeWave();
+        cardSheen = 0;
+        galleryVisible = true;
+        albumHeader.classList.add("visible");
+        bottomCluster.classList.add("visible");
+        spawnSwitchWave(1);
+
+        setTimeout(() => { if (albumMounted) introStage.style.display = "none"; }, 920);
+      }
+
+      return { mount, unmount, onResize: () => { if (albumMounted) resize(); }, onVisibility };
+
+    })();
+
+    // =========================================================================
+    // STAGE MODULE 2: SLING TO BEETROOT (5 STAGES)
+    // =========================================================================
+    const GameModule = (function buildGameModule() {
+      let audioCtx = null;
+    function ensureAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (_) {}
+    }
+
+    function playSFX(kind, pitchIndex = 0) {
+      ensureAudio();
+      if (!audioCtx) return;
+      try {
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (kind === "tick") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(240 + pitchIndex * 22, t);
+          gain.gain.setValueAtTime(0.026, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.036);
+          osc.start(t); osc.stop(t + 0.04);
+        } else if (kind === "launch") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(195, t);
+          osc.frequency.exponentialRampToValueAtTime(560, t + 0.16);
+          gain.gain.setValueAtTime(0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.21);
+          osc.start(t); osc.stop(t + 0.22);
+        } else if (kind === "portal") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(320, t);
+          osc.frequency.exponentialRampToValueAtTime(1180, t + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(660, t + 0.28);
+          gain.gain.setValueAtTime(0.085, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.30);
+          osc.start(t); osc.stop(t + 0.31);
+        } else if (kind === "dash") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(340, t);
+          osc.frequency.exponentialRampToValueAtTime(1120, t + 0.14);
+          gain.gain.setValueAtTime(0.055, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.start(t); osc.stop(t + 0.19);
+        } else if (kind === "star") {
+          const notes = [587.33, 739.99, 880.0, 1174.66];
+          const f = notes[Math.min(pitchIndex, notes.length - 1)];
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.16, t + 0.14);
+          gain.gain.setValueAtTime(0.075, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.start(t); osc.stop(t + 0.29);
+        } else if (kind === "crystal") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(1240, t);
+          osc.frequency.exponentialRampToValueAtTime(1860, t + 0.12);
+          gain.gain.setValueAtTime(0.055, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.start(t); osc.stop(t + 0.19);
+        } else if (kind === "bounce") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(220, t);
+          osc.frequency.exponentialRampToValueAtTime(510, t + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(350, t + 0.24);
+          gain.gain.setValueAtTime(0.085, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+          osc.start(t); osc.stop(t + 0.27);
+        } else if (kind === "bump") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(160, t);
+          osc.frequency.exponentialRampToValueAtTime(80, t + 0.12);
+          gain.gain.setValueAtTime(0.06, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          osc.start(t); osc.stop(t + 0.14);
+        } else if (kind === "win") {
+          const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+          osc.type = "triangle";
+          chord.forEach((f, i) => osc.frequency.setValueAtTime(f, t + i * 0.085));
+          gain.gain.setValueAtTime(0.09, t);
+          gain.gain.linearRampToValueAtTime(0.001, t + 0.94);
+          osc.start(t); osc.stop(t + 0.96);
+        }
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 2. PRE-BAKED AVATARS (NEW RED ANGRY BIRD!) & ZERO-LAG SPRITES
+    // =========================================================================
+    function bakeAvatarToken(img, ringTop, ringBot) {
+      const dim = 160;
+      const c = document.createElement("canvas");
+      c.width = dim; c.height = dim;
+      const g = c.getContext("2d");
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+
+      const ringGrad = g.createLinearGradient(0, 0, dim, dim);
+      ringGrad.addColorStop(0, ringTop);
+      ringGrad.addColorStop(1, ringBot);
+      g.fillStyle = ringGrad;
+      g.beginPath();
+      g.arc(dim / 2, dim / 2, dim / 2 - 2, 0, Math.PI * 2);
+      g.fill();
+
+      g.save();
+      g.beginPath();
+      g.arc(dim / 2, dim / 2, dim / 2 - 9, 0, Math.PI * 2);
+      g.clip();
+      const sc = Math.max(dim / img.naturalWidth, dim / img.naturalHeight);
+      const dw = img.naturalWidth * sc;
+      const dh = img.naturalHeight * sc;
+      g.drawImage(img, (dim - dw) / 2, (dim - dh) / 2, dw, dh);
+      g.restore();
+
+      const gloss = g.createLinearGradient(0, 0, dim * 0.65, dim * 0.65);
+      gloss.addColorStop(0, "rgba(255, 255, 255, 0.30)");
+      gloss.addColorStop(0.45, "rgba(255, 255, 255, 0)");
+      g.fillStyle = gloss;
+      g.beginPath();
+      g.arc(dim / 2, dim / 2, dim / 2 - 9, 0, Math.PI * 2);
+      g.fill();
+      return c;
+    }
+
+    function makeEmojiSprite(emoji, dim = 96) {
+      const c = document.createElement("canvas");
+      c.width = dim; c.height = dim;
+      const g = c.getContext("2d");
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.font = `${Math.round(dim * 0.72)}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+      g.fillText(emoji, dim / 2, dim * 0.545);
+      return c;
+    }
+
+    // Crisp crimson feather sprite shed by Red Angry Bird on launch, boost & bounce!
+    const featherSprite = document.createElement("canvas");
+    featherSprite.width = 48; featherSprite.height = 48;
+    const fCtx = featherSprite.getContext("2d");
+    fCtx.translate(24, 24);
+    fCtx.fillStyle = "#ef233c";
+    fCtx.beginPath();
+    fCtx.ellipse(0, 0, 14, 6, -0.35, 0, Math.PI * 2);
+    fCtx.fill();
+    fCtx.strokeStyle = "rgba(255, 224, 232, 0.6)";
+    fCtx.lineWidth = 1.5;
+    fCtx.beginPath();
+    fCtx.moveTo(-12, 4);
+    fCtx.lineTo(12, -4);
+    fCtx.stroke();
+
+    let angrySprite = null;
+    let beetSprite = null;
+    const imAngry = new Image(); imAngry.onload = () => { angrySprite = bakeAvatarToken(imAngry, "#ffe5c2", "#ef233c"); }; imAngry.src = "./bird-red.jpg";
+    const imBeet  = new Image(); imBeet.onload  = () => { beetSprite  = bakeAvatarToken(imBeet,  "#fff0f6", "#ff5c98"); }; imBeet.src  = "./beetroot.jpg";
+
+    const heartSprite = makeEmojiSprite("💗", 96);
+    const sparkHeartSprite = makeEmojiSprite("💖", 96);
+    const ribbonSprite = makeEmojiSprite("🎀", 96);
+    const boltSprite = makeEmojiSprite("⚡", 72);
+
+    const glowOrb = document.createElement("canvas");
+    glowOrb.width = 64; glowOrb.height = 64;
+    const goCtx = glowOrb.getContext("2d");
+    const goGrad = goCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    goGrad.addColorStop(0, "rgba(255, 245, 250, 0.96)");
+    goGrad.addColorStop(0.32, "rgba(255, 110, 174, 0.54)");
+    goGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+    goCtx.fillStyle = goGrad;
+    goCtx.fillRect(0, 0, 64, 64);
+
+    const goldOrb = document.createElement("canvas");
+    goldOrb.width = 64; goldOrb.height = 64;
+    const gdCtx = goldOrb.getContext("2d");
+    const gdGrad = gdCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gdGrad.addColorStop(0, "rgba(255, 252, 236, 0.98)");
+    gdGrad.addColorStop(0.35, "rgba(255, 206, 128, 0.58)");
+    gdGrad.addColorStop(1, "rgba(255, 160, 80, 0)");
+    gdCtx.fillStyle = gdGrad;
+    gdCtx.fillRect(0, 0, 64, 64);
+
+    const moonAura = document.createElement("canvas");
+    moonAura.width = 256; moonAura.height = 256;
+    const maCtx = moonAura.getContext("2d");
+    const maGrad = maCtx.createRadialGradient(128, 128, 10, 128, 128, 128);
+    maGrad.addColorStop(0, "rgba(255, 236, 246, 0.45)");
+    maGrad.addColorStop(0.36, "rgba(255, 134, 186, 0.16)");
+    maGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+    maCtx.fillStyle = maGrad;
+    maCtx.fillRect(0, 0, 256, 256);
+
+    // =========================================================================
+    // 3. BALANCED 860 x 620 LOGICAL WORLD (BOLDER OBJECTS ON PHONES & LAPTOPS!)
+    // =========================================================================
+    const WORLD_W = 860;
+    const WORLD_H = 620;
+    const GRAVITY = 960;
+    const MAX_PULL = 128;
+    const LAUNCH_MULT = 7.25;
+    const BIRD_R = 29;
+    const TARGET_R = 35;
+    const SLING_X = 155;
+    const SLING_Y = 450;
+
+    const STAGES = [
+      {
+        title: "STAGE 1 / 5 · VELVET SKY",
+        clearSub: "STAGE 2 · CLOUD BOUNCE",
+        target: { x: 710, y: 415 },
+        stars: [
+          { x: 355, y: 295 },
+          { x: 470, y: 255 },
+          { x: 590, y: 315 }
+        ],
+        trampolines: [
+          { x: 435, y: 525, w: 168, h: 28, bounceAnim: 0 }
+        ],
+        obstacles: [],
+        movingGate: null,
+        wind: null,
+        portals: null,
+        crystals: [
+          { x: 590, y: 385, r: 21 }
+        ]
+      },
+      {
+        title: "STAGE 2 / 5 · CLOUD BOUNCE",
+        clearSub: "STAGE 3 · STARLIGHT GATE",
+        target: { x: 720, y: 310 },
+        stars: [
+          { x: 315, y: 395 },
+          { x: 520, y: 385 },
+          { x: 625, y: 330 }
+        ],
+        trampolines: [
+          { x: 420, y: 505, w: 180, h: 28, bounceAnim: 0 }
+        ],
+        obstacles: [
+          { x: 460, y: 170, w: 32, h: 165 }
+        ],
+        movingGate: null,
+        wind: null,
+        portals: null,
+        crystals: [
+          { x: 605, y: 245, r: 20 },
+          { x: 605, y: 395, r: 20 }
+        ]
+      },
+      {
+        title: "STAGE 3 / 5 · STARLIGHT GATE",
+        clearSub: "STAGE 4 · ROSE WIND TUNNEL",
+        target: { x: 730, y: 295 },
+        stars: [
+          { x: 355, y: 285 },
+          { x: 475, y: 240 },
+          { x: 600, y: 245 }
+        ],
+        trampolines: [
+          { x: 395, y: 515, w: 174, h: 28, bounceAnim: 0 }
+        ],
+        obstacles: [],
+        movingGate: { x: 535, baseY: 395, y: 395, w: 28, h: 128, amp: 78, speed: 1.8 },
+        wind: null,
+        portals: null,
+        crystals: [
+          { x: 475, y: 305, r: 20 },
+          { x: 635, y: 345, r: 20 }
+        ]
+      },
+      {
+        title: "STAGE 4 / 5 · ROSE WIND TUNNEL",
+        clearSub: "FINAL STAGE · TWIN HEART PORTALS",
+        target: { x: 735, y: 290 },
+        stars: [
+          { x: 395, y: 345 },
+          { x: 520, y: 218 },
+          { x: 640, y: 240 }
+        ],
+        trampolines: [
+          { x: 555, y: 515, w: 168, h: 28, bounceAnim: 0 }
+        ],
+        obstacles: [
+          { x: 530, y: 415, w: 30, h: 155 }
+        ],
+        movingGate: null,
+        wind: { xMin: 325, xMax: 465, yMin: 115, yMax: 560, ay: -1580, ax: 210 },
+        portals: null,
+        crystals: [
+          { x: 625, y: 345, r: 20 }
+        ]
+      },
+      {
+        title: "STAGE 5 / 5 · TWIN HEART PORTALS",
+        clearSub: "EVERY HEART FOUND ITS WAY 💗",
+        target: { x: 735, y: 380 },
+        stars: [
+          { x: 270, y: 355 },
+          { x: 610, y: 235 },
+          { x: 680, y: 295 }
+        ],
+        trampolines: [
+          { x: 625, y: 525, w: 168, h: 28, bounceAnim: 0 }
+        ],
+        obstacles: [
+          { x: 455, y: 310, w: 30, h: 410 }
+        ],
+        movingGate: null,
+        wind: null,
+        portals: {
+          in:  { x: 335, y: 300, r: 42 },
+          out: { x: 555, y: 225, r: 42 }
+        },
+        crystals: [
+          { x: 650, y: 385, r: 20 }
+        ]
+      }
+    ];
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const stageLabel = document.getElementById("stageLabel");
+    const hudStars = [document.getElementById("hudS0"), document.getElementById("hudS1"), document.getElementById("hudS2")];
+    const resetBtn = document.getElementById("resetBtn");
+    const bottomPill = document.getElementById("bottomPill");
+    const reunionBanner = document.getElementById("reunionBanner");
+    const reunionTitle = document.getElementById("reunionTitle");
+    const reunionSub = document.getElementById("reunionSub");
+    const reunionStars = document.getElementById("reunionStars");
+
+    let W = 0, H = 0, dpr = 1;
+    let worldScale = 1, worldOffX = 0, worldOffY = 0;
+
+    let bgStars = [];
+    let bgClouds = [];
+    let bgHearts = [];
+    let fxParticles = [];
+    let fxRings = [];
+    let shardParticles = [];
+    let trailPts = [];
+    let ghostTrailPts = [];
+
+    let isIntroPlaying = true;
+    let stageIdx = 0;
+    let curStage = null;
+    let stageStars = [];
+    let stageCrystals = [];
+    let starsCollectedCount = 0;
+
+    // Guaranteed-clean bird state machine: "ready" | "pulling" | "flying" | "resetting" | "won"
+    let birdState = "ready";
+    let birdX = SLING_X, birdY = SLING_Y;
+    let birdVx = 0, birdVy = 0, birdAngle = 0;
+    let birdSquash = 0;
+    let birdSpawnAnim = 1; // Bouncy pop-in scale when Angry Bird hops onto slingshot!
+    let dashAvailable = true;
+    let dashUsedThisShot = false;
+    let pullTickBucket = 0;
+    let flightTime = 0;
+    let portalCooldown = 0;
+    let windPetals = [];
+    let hitstopTimer = 0;
+    let screenShake = 0;
+    let resetTimeoutId = null;
+
+    let bandSnapX = SLING_X, bandSnapY = SLING_Y;
+    let bandVelX = 0, bandVelY = 0;
+
+    function computeWorldTransform() {
+      const topSafe = Math.max(66, H * 0.105);
+      const botSafe = Math.max(50, H * 0.08);
+      const availW = W * 0.98;
+      const availH = Math.max(220, H - topSafe - botSafe);
+      worldScale = Math.min(availW / WORLD_W, availH / WORLD_H);
+      worldOffX = (W - WORLD_W * worldScale) / 2;
+      // Place nicely in lower-mid on portrait phones with lush sky + crescent moon above
+      worldOffY = topSafe + (availH - WORLD_H * worldScale) * (H > W ? 0.68 : 0.54);
+    }
+
+    function screenToWorld(sx, sy) {
+      return {
+        x: (sx - worldOffX) / worldScale,
+        y: (sy - worldOffY) / worldScale
+      };
+    }
+
+    function initSkyBackdrop() {
+      bgStars = [];
+      const sCount = W >= 768 ? 82 : 54;
+      for (let i = 0; i < sCount; i++) {
+        bgStars.push({
+          x: Math.random() * W,
+          y: Math.random() * H * 0.84,
+          r: 0.7 + Math.random() * 1.8,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.016 + Math.random() * 0.026
+        });
+      }
+      bgClouds = [];
+      for (let i = 0; i < 7; i++) {
+        bgClouds.push({
+          x: Math.random() * W,
+          y: H * (0.14 + Math.random() * 0.58),
+          w: 115 + Math.random() * 165,
+          h: 34 + Math.random() * 36,
+          vx: 0.14 + Math.random() * 0.22,
+          alpha: 0.05 + Math.random() * 0.06
+        });
+      }
+      bgHearts = [];
+      const hCount = W >= 768 ? 26 : 18;
+      for (let i = 0; i < hCount; i++) {
+        bgHearts.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vy: 0.38 + Math.random() * 0.58,
+          size: 14 + Math.random() * 18,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.18 + Math.random() * 0.26
+        });
+      }
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = getOptimalDpr();
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      computeWorldTransform();
+      initSkyBackdrop();
+    }
+
+    function setBottomHint(mode) {
+      bottomPill.classList.remove("boost-ready", "hidden");
+      if (mode === "ready") {
+        bottomPill.textContent = "Pull Angrybird back & release 💘";
+      } else if (mode === "boost") {
+        bottomPill.textContent = "⚡ Tap anywhere in air for Turbo Boost!";
+        bottomPill.classList.add("boost-ready");
+      } else {
+        bottomPill.classList.add("hidden");
+      }
+    }
+
+    // FIXED: Explicitly forces birdState = "ready" so Stage 2 & Stage 3 ALWAYS spawn Angry Bird!
+    function loadStage(idx) {
+      clearTimeout(resetTimeoutId);
+      stageIdx = idx;
+      const src = STAGES[idx];
+      curStage = {
+        ...src,
+        target: { ...src.target },
+        trampolines: src.trampolines.map((t) => ({ ...t, bounceAnim: 0 })),
+        obstacles: src.obstacles.map((o) => ({ ...o })),
+        movingGate: src.movingGate ? { ...src.movingGate } : null,
+        wind: src.wind ? { ...src.wind } : null,
+        portals: src.portals ? { in: { ...src.portals.in }, out: { ...src.portals.out } } : null
+      };
+      windPetals = [];
+      if (curStage.wind) {
+        const w = curStage.wind;
+        for (let i = 0; i < 20; i++) {
+          windPetals.push({
+            x: w.xMin + Math.random() * (w.xMax - w.xMin),
+            y: w.yMin + Math.random() * (w.yMax - w.yMin),
+            vy: 2.2 + Math.random() * 2.8,
+            size: 4 + Math.random() * 5,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+      stageStars = src.stars.map((s) => ({ x: s.x, y: s.y, collected: false }));
+      stageCrystals = src.crystals.map((c) => ({ x: c.x, y: c.y, r: c.r, shattered: false }));
+      starsCollectedCount = 0;
+      ghostTrailPts = [];
+      stageLabel.textContent = src.title;
+      hudStars.forEach((el) => el.classList.remove("lit"));
+      reunionBanner.classList.remove("show");
+
+      // FORCE reset even when coming from birdState === "won"!
+      resetShot(false, true);
+    }
+
+    function resetShot(keepStars = true, force = false) {
+      clearTimeout(resetTimeoutId);
+      if (!force && birdState === "won") return;
+
+      // Save previous shot trajectory as faint ghost guide when retrying within same stage
+      if (!force && trailPts.length > 5) {
+        ghostTrailPts = trailPts.slice();
+      } else if (force) {
+        ghostTrailPts = [];
+      }
+
+      birdState = "ready";
+      birdX = SLING_X;
+      birdY = SLING_Y;
+      birdVx = 0;
+      birdVy = 0;
+      birdAngle = 0;
+      birdSquash = 0;
+      birdSpawnAnim = 0; // Triggers crisp pop-in spring on slingshot!
+      dashAvailable = true;
+      dashUsedThisShot = false;
+      flightTime = 0;
+      portalCooldown = 0;
+      trailPts = [];
+      bandSnapX = SLING_X;
+      bandSnapY = SLING_Y;
+      bandVelX = 0;
+      bandVelY = 0;
+      activePointerId = null;
+      canvas.classList.remove("pulling");
+
+      if (!keepStars) {
+        stageStars.forEach((s) => { s.collected = false; });
+        stageCrystals.forEach((c) => { c.shattered = false; });
+        starsCollectedCount = 0;
+        hudStars.forEach((el) => el.classList.remove("lit"));
+      }
+
+      spawnBurstWorld(SLING_X, SLING_Y, 10, "spawn");
+      setBottomHint("ready");
+    }
+
+    // World-Space Particle Bursts (Includes Red Angry Bird Feathers + Crystal Shards!)
+    function spawnBurstWorld(wx, wy, count, kind = "spark") {
+      if (kind !== "spawn") {
+        fxRings.push({
+          x: wx, y: wy,
+          r: 8,
+          maxR: kind === "win" ? 215 : (kind === "dash" ? 120 : (kind === "bounce" ? 95 : 72)),
+          alpha: kind === "win" ? 0.96 : 0.82,
+          color: (kind === "bounce" || kind === "dash") ? "255, 224, 168" : "255, 118, 176"
+        });
+      }
+      if (kind === "win") {
+        fxRings.push({ x: wx, y: wy, r: 4, maxR: 138, alpha: 0.90, color: "255, 227, 188" });
+      }
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const spd = (kind === "win" ? 2.8 : (kind === "dash" ? 2.4 : 1.5)) + Math.random() * (kind === "win" ? 7.2 : 3.8);
+        let spr = glowOrb;
+        if (kind === "win") spr = i % 3 === 0 ? heartSprite : (i % 3 === 1 ? sparkHeartSprite : ribbonSprite);
+        else if (kind === "star") spr = i % 2 === 0 ? heartSprite : glowOrb;
+        else if (kind === "dash") spr = i % 3 === 0 ? featherSprite : (i % 3 === 1 ? goldOrb : boltSprite);
+        else if (kind === "feather") spr = i % 2 === 0 ? featherSprite : glowOrb;
+        else if (kind === "spawn") spr = glowOrb;
+
+        fxParticles.push({
+          spr,
+          x: wx, y: wy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - (kind === "win" ? 2.1 : 0.5),
+          gravity: kind === "win" ? 0.085 : 0.045,
+          size: kind === "win" ? (20 + Math.random() * 22) : (12 + Math.random() * 14),
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.14,
+          life: 1,
+          decay: kind === "win" ? (0.008 + Math.random() * 0.005) : (0.022 + Math.random() * 0.014)
+        });
+      }
+    }
+
+    function spawnCrystalShatter(cx, cy) {
+      fxRings.push({ x: cx, y: cy, r: 6, maxR: 78, alpha: 0.85, color: "255, 224, 240" });
+      for (let i = 0; i < 14; i++) {
+        const ang = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
+        const spd = 2.0 + Math.random() * 4.6;
+        shardParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.0,
+          size: 5 + Math.random() * 7,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.24,
+          color: i % 2 === 0 ? "255, 224, 238" : "255, 118, 176",
+          life: 1,
+          decay: 0.02 + Math.random() * 0.012
+        });
+      }
+    }
+
+    // =========================================================================
+    // 4. POINTER CONTROLS: DRAG-TO-AIM + MID-AIR ⚡ TURBO BOOST DASH!
+    // =========================================================================
+    let activePointerId = null;
+
+    function triggerMidAirDash() {
+      if (birdState !== "flying" || !dashAvailable) return;
+      dashAvailable = false;
+      dashUsedThisShot = true;
+      hitstopTimer = 0.042;
+      screenShake = 6;
+      birdSquash = 1;
+
+      // Smart Turbo Dash: surges powerfully forward + gently lifts toward Beetroot's direction!
+      const dirX = Math.max(0.65, Math.cos(birdAngle));
+      const boostSpeed = 370;
+      birdVx = Math.max(birdVx + dirX * boostSpeed, 460);
+      birdVy = Math.min(birdVy - 190, -140);
+
+      haptic([16, 22, 26]);
+      playSFX("dash");
+      spawnBurstWorld(birdX, birdY, 20, "dash");
+      setBottomHint("hidden");
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!gameMounted || isIntroPlaying) return;
+      ensureAudio();
+
+      // Tap anywhere mid-flight triggers Angry Bird's ⚡ Turbo Boost Dash!
+      if (birdState === "flying" && dashAvailable) {
+        triggerMidAirDash();
+        return;
+      }
+
+      if (birdState !== "ready") return;
+      const pt = screenToWorld(e.clientX, e.clientY);
+      // Super-generous grab zone around slingshot (165 logical units) so phone thumbs grab effortlessly
+      if (Math.hypot(pt.x - SLING_X, pt.y - SLING_Y) <= 165) {
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+        birdState = "pulling";
+        canvas.classList.add("pulling");
+        setBottomHint("hidden");
+        pullTickBucket = 0;
+        haptic(10);
+        updatePullPosition(pt.x, pt.y);
       }
     });
 
-    resize();
-    window.addEventListener("resize", resize);
-    updateHUD();
-    rafId = requestAnimationFrame(render);
-
-    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    (async function bootAlbum() {
-      if (document.fonts && document.fonts.ready) {
-        await Promise.race([document.fonts.ready, wait(400)]);
+    function updatePullPosition(wx, wy) {
+      let dx = wx - SLING_X;
+      let dy = wy - SLING_Y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > MAX_PULL) {
+        dx = (dx / dist) * MAX_PULL;
+        dy = (dy / dist) * MAX_PULL;
       }
-      await wait(160);
+      birdX = SLING_X + dx;
+      birdY = SLING_Y + dy;
+      bandSnapX = birdX;
+      bandSnapY = birdY;
+      birdAngle = Math.atan2(-dy, -dx);
 
-      introKicker.animate(
-        [{ opacity: 0, transform: "translate3d(0, 8px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }],
-        { duration: 850, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
-      );
-      const aIn = introHeadline.animate(
-        [{ opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.95)" }, { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }],
-        { duration: 1050, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
-      );
-      await aIn.finished;
+      const bucket = Math.floor((Math.min(dist, MAX_PULL) / MAX_PULL) * 5);
+      if (bucket !== pullTickBucket && bucket > 0) {
+        pullTickBucket = bucket;
+        haptic(6);
+        playSFX("tick", bucket);
+      }
+    }
 
-      await Promise.all([wait(1200), Promise.race([resolvers[0].promise, wait(1500)])]);
+    canvas.addEventListener("pointermove", (e) => {
+      if (birdState !== "pulling" || e.pointerId !== activePointerId) return;
+      const pt = screenToWorld(e.clientX, e.clientY);
+      updatePullPosition(pt.x, pt.y);
+    });
 
-      introStage.classList.add("hidden");
-      measureStage();
-      resizeWaveCanvas();
-      cardSheen = 0;
-      galleryVisible = true;
-      albumHeader.classList.add("visible");
-      bottomCluster.classList.add("visible");
-      spawnSwitchWave(1);
+    function releasePull(e) {
+      if (birdState !== "pulling" || e.pointerId !== activePointerId) return;
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+      activePointerId = null;
+      canvas.classList.remove("pulling");
 
-      setTimeout(() => { introStage.style.display = "none"; }, 920);
+      const dx = birdX - SLING_X;
+      const dy = birdY - SLING_Y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist < 20) {
+        birdState = "ready";
+        birdX = SLING_X;
+        birdY = SLING_Y;
+        birdAngle = 0;
+        setBottomHint("ready");
+        return;
+      }
+
+      birdState = "flying";
+      birdVx = -dx * LAUNCH_MULT;
+      birdVy = -dy * LAUNCH_MULT;
+      flightTime = 0;
+      trailPts = [{ x: birdX, y: birdY, dash: false }];
+      bandVelX = -dx * 16;
+      bandVelY = -dy * 16;
+
+      haptic(18);
+      playSFX("launch");
+      spawnBurstWorld(SLING_X, SLING_Y, 8, "feather");
+      setBottomHint("boost");
+    }
+
+    canvas.addEventListener("pointerup", releasePull);
+    canvas.addEventListener("pointercancel", releasePull);
+
+    resetBtn.addEventListener("click", () => {
+      if (!isIntroPlaying && birdState !== "won") {
+        haptic(10);
+        resetShot(true, false);
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!gameMounted || isIntroPlaying) return;
+      if (e.key === " " && birdState === "flying" && dashAvailable) {
+        e.preventDefault();
+        triggerMidAirDash();
+      } else if (e.key.toLowerCase() === "r" && birdState !== "won") {
+        resetShot(true, false);
+      }
+    });
+
+    // =========================================================================
+    // 5. SUB-STEPPED 60FPS PHYSICS + HEART MAGNET + CRYSTAL SMASH + REUNION
+    // =========================================================================
+    function handleStageWin() {
+      birdState = "won";
+      hitstopTimer = 0.085;
+      screenShake = 12;
+      birdX = curStage.target.x;
+      birdY = curStage.target.y;
+      birdVx = 0;
+      birdVy = 0;
+      setBottomHint("hidden");
+
+      haptic([24, 34, 34, 44, 74]);
+      playSFX("win");
+      spawnBurstWorld(curStage.target.x, curStage.target.y, 58, "win");
+
+      const isFinal = stageIdx === STAGES.length - 1;
+      reunionTitle.textContent = isFinal ? "We Are Together! 💖" : "Reunited! 💗";
+      reunionSub.textContent = curStage.clearSub;
+      const litCount = Math.max(1, starsCollectedCount);
+      reunionStars.textContent = "💗 ".repeat(litCount).trim() + (litCount < 3 ? "  " + "🤍 ".repeat(3 - litCount).trim() : "");
+
+      setTimeout(() => reunionBanner.classList.add("show"), 240);
+
+      if (isFinal) {
+        setTimeout(() => {
+          window.switchSuperStage("outro");
+        }, 2400);
+      } else {
+        setTimeout(() => {
+          loadStage(stageIdx + 1);
+        }, 2050);
+      }
+    }
+
+    function stepPhysics(dtSec, nowSec) {
+      if (birdSpawnAnim < 1) {
+        birdSpawnAnim = Math.min(1, birdSpawnAnim + dtSec * 3.4);
+      }
+
+      if (curStage.movingGate) {
+        const mg = curStage.movingGate;
+        mg.y = mg.baseY + Math.sin(nowSec * mg.speed) * mg.amp;
+      }
+
+      for (let i = 0; i < curStage.trampolines.length; i++) {
+        const tr = curStage.trampolines[i];
+        if (tr.bounceAnim > 0) tr.bounceAnim = Math.max(0, tr.bounceAnim - dtSec * 3.8);
+      }
+
+      if (birdState !== "pulling") {
+        const k = 280, damp = 14;
+        bandVelX += ((SLING_X - bandSnapX) * k - bandVelX * damp) * dtSec;
+        bandVelY += ((SLING_Y - bandSnapY) * k - bandVelY * damp) * dtSec;
+        bandSnapX += bandVelX * dtSec;
+        bandSnapY += bandVelY * dtSec;
+      }
+
+      if (birdSquash > 0) birdSquash = Math.max(0, birdSquash - dtSec * 4.5);
+
+      if (birdState !== "flying") return;
+
+      flightTime += dtSec;
+      const SUB = 2;
+      const subDt = dtSec / SUB;
+
+      if (portalCooldown > 0) portalCooldown = Math.max(0, portalCooldown - dtSec);
+
+      for (let s = 0; s < SUB; s++) {
+        birdVy += GRAVITY * subDt;
+
+        // Interactive Stage 4: Upward Rose-Petal Wind Current!
+        if (curStage.wind) {
+          const w = curStage.wind;
+          if (birdX >= w.xMin && birdX <= w.xMax && birdY >= w.yMin && birdY <= w.yMax) {
+            birdVy += w.ay * subDt;
+            birdVx += w.ax * subDt;
+          }
+        }
+
+        // Forgiving Heart-Magnet Pull right near Beetroot 🎀!
+        const dxT = curStage.target.x - birdX;
+        const dyT = curStage.target.y - birdY;
+        const distT = Math.hypot(dxT, dyT);
+        if (distT < 135 && distT > 1) {
+          const pull = (1 - distT / 135) * 1450;
+          birdVx += (dxT / distT) * pull * subDt;
+          birdVy += (dyT / distT) * pull * subDt;
+        }
+
+        birdX += birdVx * subDt;
+        birdY += birdVy * subDt;
+        birdAngle = Math.atan2(birdVy, birdVx);
+
+        // Interactive Stage 5: Paired Twin Heart Portals Warp!
+        if (curStage.portals && portalCooldown <= 0) {
+          const pin = curStage.portals.in;
+          const pout = curStage.portals.out;
+          if (Math.hypot(birdX - pin.x, birdY - pin.y) <= pin.r + BIRD_R * 0.72) {
+            const spd = Math.max(365, Math.min(525, Math.hypot(birdVx, birdVy) * 0.76));
+            spawnBurstWorld(pin.x, pin.y, 18, "dash");
+            birdX = pout.x + 24;
+            birdY = pout.y;
+            birdVx = spd * 0.88;
+            birdVy = -120;
+            portalCooldown = 0.55;
+            birdSquash = 0.9;
+            screenShake = 6;
+            trailPts = [{ x: birdX, y: birdY, dash: true }];
+            haptic([18, 22, 28]);
+            playSFX("portal");
+            spawnBurstWorld(pout.x, pout.y, 20, "dash");
+          }
+        }
+
+        // 1. Collect Floating 💗 Stars
+        for (let i = 0; i < stageStars.length; i++) {
+          const st = stageStars[i];
+          if (!st.collected && Math.hypot(birdX - st.x, birdY - st.y) < BIRD_R + 25) {
+            st.collected = true;
+            starsCollectedCount++;
+            if (hudStars[starsCollectedCount - 1]) hudStars[starsCollectedCount - 1].classList.add("lit");
+            haptic(14);
+            playSFX("star", starsCollectedCount - 1);
+            spawnBurstWorld(st.x, st.y, 16, "star");
+          }
+        }
+
+        // 2. Smash Shatterable Rose-Crystal Prisms (Juicy Impact without stopping Angry Bird!)
+        for (let i = 0; i < stageCrystals.length; i++) {
+          const cr = stageCrystals[i];
+          if (!cr.shattered && Math.hypot(birdX - cr.x, birdY - cr.y) < BIRD_R + cr.r) {
+            cr.shattered = true;
+            screenShake = 5;
+            birdSquash = 0.6;
+            haptic(14);
+            playSFX("crystal");
+            spawnCrystalShatter(cr.x, cr.y);
+          }
+        }
+
+        // 3. Bouncy Trampoline Clouds
+        for (let i = 0; i < curStage.trampolines.length; i++) {
+          const tr = curStage.trampolines[i];
+          if (Math.abs(birdX - tr.x) <= tr.w / 2 + BIRD_R * 0.85 &&
+              Math.abs(birdY - tr.y) <= tr.h / 2 + BIRD_R &&
+              birdVy > 0) {
+            birdY = tr.y - tr.h / 2 - BIRD_R;
+            birdVy = -Math.max(555, Math.abs(birdVy) * 1.15);
+            birdVx = Math.max(birdVx, 290);
+            tr.bounceAnim = 1;
+            birdSquash = 1;
+            screenShake = 5;
+            haptic(18);
+            playSFX("bounce");
+            spawnBurstWorld(birdX, tr.y - tr.h / 2, 16, "bounce");
+          }
+        }
+
+        // 4. Static & Moving Crystal Pillars
+        const boxes = [...curStage.obstacles];
+        if (curStage.movingGate) boxes.push(curStage.movingGate);
+        for (let i = 0; i < boxes.length; i++) {
+          const b = boxes[i];
+          const nearX = Math.max(b.x - b.w / 2, Math.min(birdX, b.x + b.w / 2));
+          const nearY = Math.max(b.y - b.h / 2, Math.min(birdY, b.y + b.h / 2));
+          const ox = birdX - nearX;
+          const oy = birdY - nearY;
+          const d = Math.hypot(ox, oy);
+          if (d < BIRD_R) {
+            const nx = d > 0.001 ? ox / d : -1;
+            const ny = d > 0.001 ? oy / d : 0;
+            birdX = nearX + nx * (BIRD_R + 1);
+            birdY = nearY + ny * (BIRD_R + 1);
+            const dot = birdVx * nx + birdVy * ny;
+            if (dot < 0) {
+              birdVx = (birdVx - 2 * dot * nx) * 0.68;
+              birdVy = (birdVy - 2 * dot * ny) * 0.68;
+              birdSquash = 0.8;
+              screenShake = 4;
+              haptic(14);
+              playSFX("bump");
+              spawnBurstWorld(nearX, nearY, 10, "feather");
+            }
+          }
+        }
+
+        // 5. Reunion With Beetroot 🎀!
+        if (Math.hypot(birdX - curStage.target.x, birdY - curStage.target.y) <= BIRD_R + TARGET_R + 6) {
+          handleStageWin();
+          return;
+        }
+      }
+
+      trailPts.push({ x: birdX, y: birdY, dash: dashUsedThisShot });
+      if (trailPts.length > 36) trailPts.shift();
+
+      if (Math.random() < (dashUsedThisShot ? 0.75 : 0.42)) {
+        fxParticles.push({
+          spr: dashUsedThisShot ? goldOrb : glowOrb,
+          x: birdX + (Math.random() - 0.5) * 14,
+          y: birdY + (Math.random() - 0.5) * 14,
+          vx: -birdVx * 0.003 + (Math.random() - 0.5) * 0.8,
+          vy: (Math.random() - 0.5) * 0.8,
+          gravity: 0.02,
+          size: 10 + Math.random() * 10,
+          rot: 0, vrot: 0,
+          life: 0.85,
+          decay: 0.032
+        });
+      }
+
+      if (birdX > WORLD_W + 130 || birdX < -130 || birdY > WORLD_H + 130 || flightTime > 4.4) {
+        birdState = "resetting";
+        setBottomHint("hidden");
+        resetTimeoutId = setTimeout(() => resetShot(true, false), 360);
+      }
+    }
+
+    // =========================================================================
+    // 6. LUXURY VISUAL RENDERERS (AURORA, CRESCENT MOON, HILLS, BOUNCE AIM!)
+    // =========================================================================
+    function drawFullSkyAndHorizon(nowSec) {
+      // Deep Royal Velvet Twilight Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, "#10020a");
+      skyGrad.addColorStop(0.42, "#290619");
+      skyGrad.addColorStop(0.82, "#1c0411");
+      skyGrad.addColorStop(1, "#0f0208");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Gentle Animated Aurora Silk Ribbon Across Upper Sky (Fills Portrait Space Elegantly!)
+      ctx.save();
+      const aurY = H * 0.24;
+      const aurGrad = ctx.createLinearGradient(0, aurY - 80, W, aurY + 80);
+      aurGrad.addColorStop(0, "rgba(255, 77, 141, 0)");
+      aurGrad.addColorStop(0.32, "rgba(255, 92, 152, 0.085)");
+      aurGrad.addColorStop(0.62, "rgba(255, 206, 178, 0.065)");
+      aurGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+      ctx.fillStyle = aurGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, aurY + 40);
+      for (let x = 0; x <= W; x += Math.max(40, W / 10)) {
+        const wave = Math.sin(x * 0.0045 + nowSec * 0.65) * 28 + Math.cos(x * 0.009 - nowSec * 0.4) * 14;
+        ctx.lineTo(x, aurY + wave);
+      }
+      ctx.lineTo(W, aurY + 130);
+      ctx.lineTo(0, aurY + 130);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Luminous Crescent Moon + Soft Halo
+      const moonX = W * 0.78;
+      const moonY = Math.max(105, H * 0.175);
+      const moonR = Math.max(22, Math.min(36, Math.min(W, H) * 0.052));
+      const haloR = moonR * 4.4;
+      ctx.drawImage(moonAura, moonX - haloR, moonY - haloR, haloR * 2, haloR * 2);
+
+      ctx.save();
+      ctx.fillStyle = "#fff4f8";
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#210514";
+      ctx.beginPath();
+      ctx.arc(moonX + moonR * 0.38, moonY - moonR * 0.18, moonR * 0.88, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Twinkling Starfield
+      for (let i = 0; i < bgStars.length; i++) {
+        const s = bgStars[i];
+        s.phase += s.speed * 1;
+        const a = 0.22 + 0.62 * (0.5 + 0.5 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(255, 238, 246, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Drifting Rose Clouds
+      for (let i = 0; i < bgClouds.length; i++) {
+        const c = bgClouds[i];
+        c.x += c.vx;
+        if (c.x - c.w > W) c.x = -c.w;
+        ctx.fillStyle = `rgba(255, 168, 206, ${c.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.roundRect(c.x, c.y, c.w, c.h, c.h / 2);
+        ctx.fill();
+      }
+
+      // Soft Layered Silhouetted Velvet Hills Along Bottom Horizon
+      ctx.save();
+      ctx.fillStyle = "rgba(38, 7, 24, 0.68)";
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, H * 0.86);
+      ctx.quadraticCurveTo(W * 0.26, H * 0.78, W * 0.54, H * 0.85);
+      ctx.quadraticCurveTo(W * 0.80, H * 0.91, W, H * 0.81);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(18, 3, 11, 0.82)";
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, H * 0.92);
+      ctx.quadraticCurveTo(W * 0.35, H * 0.86, W * 0.68, H * 0.93);
+      ctx.quadraticCurveTo(W * 0.88, H * 0.97, W, H * 0.89);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Gentle Rising 💗 Bokeh Hearts
+      for (let i = 0; i < bgHearts.length; i++) {
+        const h = bgHearts[i];
+        h.y -= h.vy;
+        h.phase += 0.02;
+        if (h.y < -30) { h.y = H + 30; h.x = Math.random() * W; }
+        ctx.globalAlpha = h.alpha;
+        ctx.drawImage(heartSprite, h.x + Math.sin(h.phase) * 8 - h.size / 2, h.y - h.size / 2, h.size, h.size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawIsland(cx, topY, width) {
+      const h = 34;
+      const g = ctx.createLinearGradient(cx, topY, cx, topY + h);
+      g.addColorStop(0, "rgba(255, 198, 224, 0.36)");
+      g.addColorStop(0.35, "rgba(62, 14, 38, 0.94)");
+      g.addColorStop(1, "rgba(20, 4, 12, 0.96)");
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx - width / 2, topY + 6);
+      ctx.quadraticCurveTo(cx, topY - 4, cx + width / 2, topY + 6);
+      ctx.quadraticCurveTo(cx + width * 0.38, topY + h, cx, topY + h + 9);
+      ctx.quadraticCurveTo(cx - width * 0.38, topY + h, cx - width / 2, topY + 6);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255, 214, 232, 0.72)";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - width * 0.46, topY + 5);
+      ctx.quadraticCurveTo(cx, topY - 3, cx + width * 0.46, topY + 5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSlingshotPost(isFront) {
+      const baseY = SLING_Y + 86;
+      const forkY = SLING_Y + 30;
+      const grad = ctx.createLinearGradient(SLING_X - 24, SLING_Y - 12, SLING_X + 24, baseY);
+      grad.addColorStop(0, "#ffe6c8");
+      grad.addColorStop(0.5, "#ff72a6");
+      grad.addColorStop(1, "#7d1640");
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = grad;
+
+      if (!isFront) {
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(SLING_X, baseY);
+        ctx.lineTo(SLING_X, forkY);
+        ctx.quadraticCurveTo(SLING_X + 20, SLING_Y + 14, SLING_X + 22, SLING_Y - 10);
+        ctx.stroke();
+      } else {
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(SLING_X, forkY);
+        ctx.quadraticCurveTo(SLING_X - 20, SLING_Y + 14, SLING_X - 22, SLING_Y - 10);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff5f9";
+        ctx.beginPath(); ctx.arc(SLING_X - 22, SLING_Y - 10, 4.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(SLING_X + 22, SLING_Y - 10, 4.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawElasticBand(anchorX, anchorY, px, py, tension) {
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.strokeStyle = `rgba(255, 110, 174, ${(0.36 + tension * 0.48).toFixed(2)})`;
+      ctx.lineWidth = Math.max(4, 11.5 - tension * 5);
+      ctx.beginPath();
+      ctx.moveTo(anchorX, anchorY);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.strokeStyle = tension > 0.65 ? "#ffe5c2" : "#ffd0e4";
+      ctx.lineWidth = Math.max(2.2, 5.5 - tension * 2.5);
+      ctx.beginPath();
+      ctx.moveTo(anchorX, anchorY);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Bounce-Predicting Trajectory Preview + Circular Power Tension Ring!
+    function drawAimHelpers() {
+      const dx = birdX - SLING_X;
+      const dy = birdY - SLING_Y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 18) return;
+
+      const tension = Math.min(1, dist / MAX_PULL);
+
+      // 1. Sleek Circular Power Arc Gauge Around Slingshot
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 214, 232, 0.14)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(SLING_X, SLING_Y, MAX_PULL, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = tension > 0.72 ? "#ffe3bc" : "#ff78aa";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(SLING_X, SLING_Y, MAX_PULL, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * tension);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. 22-Dot Trajectory Preview (Including Trampoline Bounce Prediction!)
+      let sx = SLING_X, sy = SLING_Y;
+      let svx = -dx * LAUNCH_MULT;
+      let svy = -dy * LAUNCH_MULT;
+      const stepDt = 0.015;
+      let bouncedOnce = false;
+      let warpedOnce = false;
+
+      ctx.save();
+      for (let i = 1; i <= 78; i++) {
+        svy += GRAVITY * stepDt;
+        if (curStage.wind) {
+          const w = curStage.wind;
+          if (sx >= w.xMin && sx <= w.xMax && sy >= w.yMin && sy <= w.yMax) {
+            svy += w.ay * stepDt;
+            svx += w.ax * stepDt;
+          }
+        }
+        sx += svx * stepDt;
+        sy += svy * stepDt;
+
+        if (curStage.portals && !warpedOnce) {
+          const pin = curStage.portals.in;
+          const pout = curStage.portals.out;
+          if (Math.hypot(sx - pin.x, sy - pin.y) <= pin.r + BIRD_R * 0.72) {
+            const spd = Math.max(365, Math.min(525, Math.hypot(svx, svy) * 0.76));
+            sx = pout.x + 24;
+            sy = pout.y;
+            svx = spd * 0.88;
+            svy = -120;
+            warpedOnce = true;
+          }
+        }
+
+        if (!bouncedOnce) {
+          for (let j = 0; j < curStage.trampolines.length; j++) {
+            const tr = curStage.trampolines[j];
+            if (Math.abs(sx - tr.x) <= tr.w / 2 + BIRD_R * 0.85 &&
+                Math.abs(sy - tr.y) <= tr.h / 2 + BIRD_R &&
+                svy > 0) {
+              sy = tr.y - tr.h / 2 - BIRD_R;
+              svy = -Math.max(555, Math.abs(svy) * 1.15);
+              svx = Math.max(svx, 290);
+              bouncedOnce = true;
+            }
+          }
+        }
+
+        if (i % 3 === 0) {
+          if (sx > WORLD_W + 20 || sy > WORLD_H + 20) break;
+          const dotIdx = i / 3;
+          const fade = Math.max(0.08, 1 - dotIdx / 25);
+          const r = 2.6 + (1 - dotIdx / 25) * 3.4;
+          ctx.globalAlpha = fade * 0.94;
+          ctx.fillStyle = (bouncedOnce || warpedOnce) ? "#ffe3bc" : (dotIdx % 3 === 0 ? "#ff9ec9" : "#ffffff");
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawTrampolineCloud(tr, nowSec) {
+      const squash = Math.sin(tr.bounceAnim * Math.PI) * 9;
+      const w = tr.w + squash * 1.4;
+      const h = tr.h - squash * 0.35;
+      const x = tr.x;
+      const y = tr.y + squash * 0.5;
+      const pulse = 0.75 + 0.25 * Math.sin(nowSec * 3.5);
+
+      ctx.save();
+      ctx.globalAlpha = 0.56 * pulse;
+      ctx.drawImage(glowOrb, x - w * 0.65, y - 34, w * 1.3, 68);
+      ctx.globalAlpha = 1;
+
+      const grad = ctx.createLinearGradient(x, y - h / 2, x, y + h / 2);
+      grad.addColorStop(0, "#fff2f7");
+      grad.addColorStop(0.55, "#ffb6d2");
+      grad.addColorStop(1, "#e84a85");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(255, 244, 249, 0.94)";
+      ctx.beginPath();
+      ctx.arc(x - w * 0.24, y - h * 0.28, h * 0.52, Math.PI, 0);
+      ctx.arc(x,            y - h * 0.42, h * 0.68, Math.PI, 0);
+      ctx.arc(x + w * 0.24, y - h * 0.28, h * 0.52, Math.PI, 0);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(180, 24, 84, 0.58)";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x - 10, y + 3); ctx.lineTo(x, y - 4); ctx.lineTo(x + 10, y + 3);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCrystalBarrier(b, isMoving = false) {
+      ctx.save();
+      const grad = ctx.createLinearGradient(b.x - b.w / 2, b.y - b.h / 2, b.x + b.w / 2, b.y + b.h / 2);
+      if (isMoving) {
+        grad.addColorStop(0, "rgba(255, 232, 198, 0.90)");
+        grad.addColorStop(0.5, "rgba(255, 118, 176, 0.74)");
+        grad.addColorStop(1, "rgba(128, 18, 66, 0.94)");
+      } else {
+        grad.addColorStop(0, "rgba(255, 214, 232, 0.84)");
+        grad.addColorStop(0.5, "rgba(196, 46, 108, 0.74)");
+        grad.addColorStop(1, "rgba(58, 10, 34, 0.94)");
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, 14);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255, 234, 244, 0.78)";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255, 250, 252, 0.80)";
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y - 9); ctx.lineTo(b.x + 6, b.y); ctx.lineTo(b.x, b.y + 9); ctx.lineTo(b.x - 6, b.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+
+    function drawWindTunnel(w, nowSec, dt) {
+      ctx.save();
+      const ww = w.xMax - w.xMin;
+      const wh = w.yMax - w.yMin;
+      const grad = ctx.createLinearGradient(w.xMin, w.yMax, w.xMin, w.yMin);
+      grad.addColorStop(0, "rgba(255, 118, 176, 0.22)");
+      grad.addColorStop(0.5, "rgba(255, 198, 224, 0.14)");
+      grad.addColorStop(1, "rgba(255, 224, 238, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(w.xMin, w.yMin, ww, wh, 28);
+      ctx.fill();
+
+      // Animated Rising Silk Air-Current Ribbons
+      ctx.lineCap = "round";
+      for (let s = 0; s < 3; s++) {
+        const bx = w.xMin + ww * (0.24 + s * 0.26);
+        const offset = (nowSec * 145 + s * 115) % wh;
+        const ry = w.yMax - offset;
+        const rLen = 78;
+        const alpha = Math.sin((offset / wh) * Math.PI) * 0.62;
+        ctx.strokeStyle = `rgba(255, 226, 238, ${Math.max(0, alpha).toFixed(3)})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(bx + Math.sin(nowSec * 3 + s) * 7, Math.min(w.yMax, ry + rLen));
+        ctx.quadraticCurveTo(bx - Math.sin(nowSec * 3 + s) * 9, ry + rLen * 0.5, bx + Math.sin(nowSec * 3 + s) * 7, Math.max(w.yMin, ry));
+        ctx.stroke();
+      }
+
+      // Floating Rose Petals Sweeping Upward Inside Wind Tunnel
+      for (let i = 0; i < windPetals.length; i++) {
+        const pt = windPetals[i];
+        pt.y -= pt.vy * dt;
+        pt.phase += 0.06 * dt;
+        if (pt.y < w.yMin) {
+          pt.y = w.yMax;
+          pt.x = w.xMin + Math.random() * ww;
+        }
+        const px = pt.x + Math.sin(pt.phase) * 9;
+        const fade = Math.sin(((pt.y - w.yMin) / wh) * Math.PI);
+        ctx.fillStyle = `rgba(255, 192, 222, ${(0.75 * Math.max(0, fade)).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(px, pt.y, pt.size, pt.size * 0.52, pt.phase, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Upward Breeze Base Emblem
+      ctx.strokeStyle = "rgba(255, 214, 232, 0.55)";
+      ctx.lineWidth = 2.2;
+      const cx = (w.xMin + w.xMax) / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, w.yMax - 12); ctx.lineTo(cx, w.yMax - 22); ctx.lineTo(cx + 12, w.yMax - 12);
+      ctx.moveTo(cx - 12, w.yMax - 24); ctx.lineTo(cx, w.yMax - 34); ctx.lineTo(cx + 12, w.yMax - 24);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawTwinPortal(p, isEntry, nowSec) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      const pulse = 0.94 + 0.08 * Math.sin(nowSec * 4.5 + (isEntry ? 0 : Math.PI));
+
+      // Outer Radiant Portal Aura
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(isEntry ? glowOrb : goldOrb, -p.r * 1.9, -p.r * 1.9, p.r * 3.8, p.r * 3.8);
+      ctx.globalAlpha = 1;
+
+      // Swirling Outer Vortex Ring
+      ctx.save();
+      ctx.rotate(nowSec * (isEntry ? 2.4 : -2.4));
+      ctx.strokeStyle = isEntry ? "#ff7cb4" : "#ffe3bc";
+      ctx.lineWidth = 4.2;
+      ctx.setLineDash([16, 10]);
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Inner Counter-Rotating Ring
+      ctx.save();
+      ctx.rotate(nowSec * (isEntry ? -3.4 : 3.4));
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([8, 9]);
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r * 0.68 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Deep Cosmic Core
+      const coreG = ctx.createRadialGradient(0, 0, 2, 0, 0, p.r * 0.7);
+      coreG.addColorStop(0, isEntry ? "rgba(255, 236, 246, 0.92)" : "rgba(255, 250, 232, 0.95)");
+      coreG.addColorStop(0.5, isEntry ? "rgba(255, 77, 141, 0.48)" : "rgba(255, 198, 120, 0.48)");
+      coreG.addColorStop(1, "rgba(20, 4, 12, 0)");
+      ctx.fillStyle = coreG;
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny IN / OUT Micro Label
+      ctx.fillStyle = "rgba(255, 245, 250, 0.85)";
+      ctx.font = "700 10px 'Cinzel', Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isEntry ? "IN ✦" : "OUT ✦", 0, p.r + 16);
+      ctx.restore();
+    }
+
+    function drawShatterCrystal(cr, nowSec) {
+      if (cr.shattered) return;
+      const bob = Math.sin(nowSec * 2.8 + cr.x * 0.02) * 5;
+      const y = cr.y + bob;
+      const r = cr.r;
+
+      ctx.save();
+      ctx.translate(cr.x, y);
+      ctx.rotate(Math.sin(nowSec * 1.4 + cr.x) * 0.14);
+      const grad = ctx.createLinearGradient(-r, -r, r, r);
+      grad.addColorStop(0, "rgba(255, 246, 252, 0.85)");
+      grad.addColorStop(0.5, "rgba(255, 134, 186, 0.45)");
+      grad.addColorStop(1, "rgba(255, 214, 232, 0.75)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.lineTo(r * 0.82, 0);
+      ctx.lineTo(0, r);
+      ctx.lineTo(-r * 0.82, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 242, 248, 0.9)";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 7. MASTER 60FPS RENDER LOOP
+    // =========================================================================
+    let rafId = null;
+    let lastNow = performance.now();
+
+    function render(now) {
+      if (!gameMounted || document.hidden) { rafId = null; return; }
+      const dtMs = Math.min(34, Math.max(1, now - lastNow));
+      const dt = dtMs / 16.667;
+      const dtSec = dtMs / 1000;
+      const nowSec = now * 0.001;
+      lastNow = now;
+
+      if (hitstopTimer > 0) {
+        hitstopTimer = Math.max(0, hitstopTimer - dtSec);
+      } else {
+        stepPhysics(dtSec, nowSec);
+      }
+
+      if (screenShake > 0.1) screenShake *= Math.pow(0.84, dt);
+      else screenShake = 0;
+
+      // 1. Full-Viewport Twilight Sky, Crescent Moon, Aurora & Horizon Hills
+      drawFullSkyAndHorizon(nowSec);
+
+      // 2. World-Space Playfield
+      ctx.save();
+      const shX = screenShake > 0.1 ? (Math.random() - 0.5) * screenShake : 0;
+      const shY = screenShake > 0.1 ? (Math.random() - 0.5) * screenShake : 0;
+      ctx.translate(worldOffX + shX, worldOffY + shY);
+      ctx.scale(worldScale, worldScale);
+
+      // Faint Ghost Trail of Previous Shot (Helps Player Fine-Tune Aim Effortlessly!)
+      if (ghostTrailPts.length > 2 && birdState !== "won") {
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 214, 232, 0.22)";
+        for (let i = 0; i < ghostTrailPts.length; i += 2) {
+          const gp = ghostTrailPts[i];
+          ctx.beginPath();
+          ctx.arc(gp.x, gp.y, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Floating Sky Islands
+      drawIsland(SLING_X, SLING_Y + 82, 152);
+      drawIsland(curStage.target.x, curStage.target.y + TARGET_R + 12, 142);
+
+      // Trampoline Clouds, Barriers & Shatterable Rose-Glass Prisms
+      if (curStage.wind) drawWindTunnel(curStage.wind, nowSec, dt);
+      if (curStage.portals) {
+        drawTwinPortal(curStage.portals.in, true, nowSec);
+        drawTwinPortal(curStage.portals.out, false, nowSec);
+      }
+      curStage.trampolines.forEach((tr) => drawTrampolineCloud(tr, nowSec));
+      curStage.obstacles.forEach((ob) => drawCrystalBarrier(ob, false));
+      if (curStage.movingGate) drawCrystalBarrier(curStage.movingGate, true);
+      stageCrystals.forEach((cr) => drawShatterCrystal(cr, nowSec));
+
+      // Collectible Floating 💗 Stars
+      for (let i = 0; i < stageStars.length; i++) {
+        const st = stageStars[i];
+        if (st.collected) continue;
+        const bob = Math.sin(nowSec * 3.2 + i * 1.4) * 7;
+        const pulse = 0.92 + 0.12 * Math.sin(nowSec * 4.2 + i);
+        ctx.globalAlpha = 0.74;
+        ctx.drawImage(glowOrb, st.x - 38, st.y + bob - 38, 76, 76);
+        ctx.globalAlpha = 1;
+        const sz = 38 * pulse;
+        ctx.drawImage(heartSprite, st.x - sz / 2, st.y + bob - sz / 2, sz, sz);
+      }
+
+      // Target Sanctuary Beacon Around Beetroot 🎀
+      const tx = curStage.target.x;
+      const ty = curStage.target.y + Math.sin(nowSec * 2.4) * 4;
+      const beaconPhase = (nowSec * 0.75) % 1;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 132, 186, ${((1 - beaconPhase) * 0.68).toFixed(3)})`;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.arc(tx, ty, TARGET_R + beaconPhase * 38, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.globalAlpha = 0.72;
+      ctx.drawImage(glowOrb, tx - 68, ty - 68, 136, 136);
+      ctx.globalAlpha = 1;
+
+      if (beetSprite) {
+        const bSz = TARGET_R * 2 * (birdState === "won" ? (1.12 + 0.08 * Math.sin(nowSec * 12)) : 1);
+        ctx.drawImage(beetSprite, tx - bSz / 2, ty - bSz / 2, bSz, bSz);
+      }
+      ctx.drawImage(ribbonSprite, tx - 15, ty - TARGET_R - 24, 30, 30);
+
+      // Slingshot Back Fork + Back Elastic Band
+      drawSlingshotPost(false);
+      const bandX = birdState === "pulling" ? birdX : bandSnapX;
+      const bandY = birdState === "pulling" ? birdY : bandSnapY;
+      const tension = Math.min(1, Math.hypot(bandX - SLING_X, bandY - SLING_Y) / MAX_PULL);
+      drawElasticBand(SLING_X + 22, SLING_Y - 10, bandX, bandY, tension);
+
+      // Gentle pulsing grab ring when ready so player immediately sees Angry Bird is ready to pull
+      if (birdState === "ready") {
+        const gPulse = 0.5 + 0.5 * Math.sin(nowSec * 4.0);
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 224, 238, ${(0.18 + 0.24 * gPulse).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(SLING_X, SLING_Y, BIRD_R + 12 + gPulse * 8, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (birdState === "pulling") {
+        drawAimHelpers();
+      }
+
+      // Luminous Comet Trail (Turns Electric Gold After Mid-Air ⚡ Boost!)
+      if (trailPts.length > 1) {
+        for (let i = 1; i < trailPts.length; i++) {
+          const ratio = i / trailPts.length;
+          const isDashSeg = trailPts[i].dash;
+          ctx.strokeStyle = isDashSeg
+            ? `rgba(255, 224, 152, ${(ratio * 0.88).toFixed(3)})`
+            : `rgba(255, 198, 224, ${(ratio * 0.74).toFixed(3)})`;
+          ctx.lineWidth = ratio * (isDashSeg ? 14 : 11);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(trailPts[i - 1].x, trailPts[i - 1].y);
+          ctx.lineTo(trailPts[i].x, trailPts[i].y);
+          ctx.stroke();
+        }
+      }
+
+      // Red Angry Bird Hero Token (With Bouncy Spawn Pop-In + Velocity Tilt + Squash!)
+      if (birdState !== "won") {
+        const idleBob = birdState === "ready" ? Math.sin(nowSec * 3.0) * 2.5 : 0;
+        const bx = birdX;
+        const by = birdY + idleBob;
+
+        // Overshoot elastic pop-in curve when spawning on Stage 1, 2, or 3
+        const tSp = birdSpawnAnim;
+        const spawnScale = tSp >= 1 ? 1 : (1 - Math.pow(1 - tSp, 3) * Math.cos(tSp * Math.PI * 1.5));
+
+        ctx.globalAlpha = 0.68 * spawnScale;
+        ctx.drawImage(dashUsedThisShot ? goldOrb : glowOrb, bx - 50, by - 50, 100, 100);
+        ctx.globalAlpha = 1;
+
+        ctx.save();
+        ctx.translate(bx, by);
+        if (birdState === "flying") ctx.rotate(birdAngle * 0.28);
+        const sqX = (1 + birdSquash * 0.22) * spawnScale;
+        const sqY = (1 - birdSquash * 0.18) * spawnScale;
+        ctx.scale(sqX, sqY);
+        if (angrySprite) {
+          ctx.drawImage(angrySprite, -BIRD_R, -BIRD_R, BIRD_R * 2, BIRD_R * 2);
+        } else {
+          // Instant crisp fallback circle if bitmap is still decoding
+          ctx.fillStyle = "#ef233c";
+          ctx.beginPath();
+          ctx.arc(0, 0, BIRD_R, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Slingshot Front Elastic Band + Front Fork
+      drawElasticBand(SLING_X - 22, SLING_Y - 10, bandX, bandY, tension);
+      drawSlingshotPost(true);
+
+      // Shockwave Rings
+      for (let i = fxRings.length - 1; i >= 0; i--) {
+        const r = fxRings[i];
+        r.r += (r.maxR - r.r) * Math.min(1, 0.095 * dt);
+        r.alpha -= 0.022 * dt;
+        if (r.alpha <= 0) { fxRings.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(${r.color}, ${r.alpha.toFixed(3)})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Shattered Crystal Shards
+      for (let i = shardParticles.length - 1; i >= 0; i--) {
+        const sh = shardParticles[i];
+        sh.x += sh.vx * dt;
+        sh.y += sh.vy * dt;
+        sh.vy += 0.14 * dt;
+        sh.rot += sh.vrot * dt;
+        sh.life -= sh.decay * dt;
+        if (sh.life <= 0) { shardParticles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.translate(sh.x, sh.y);
+        ctx.rotate(sh.rot);
+        ctx.fillStyle = `rgba(${sh.color}, ${Math.min(1, sh.life * 1.2).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(0, -sh.size);
+        ctx.lineTo(sh.size * 0.65, 0);
+        ctx.lineTo(0, sh.size);
+        ctx.lineTo(-sh.size * 0.65, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Feathers, Hearts & Celebration Particles
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += p.gravity * dt;
+        p.vx *= Math.pow(0.975, dt);
+        p.rot += p.vrot * dt;
+        p.life -= p.decay * dt;
+        if (p.life <= 0) { fxParticles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, p.life * 1.3);
+        ctx.translate(p.x, p.y);
+        if (p.rot) ctx.rotate(p.rot);
+        const sz = p.size * (0.45 + 0.55 * p.life);
+        ctx.drawImage(p.spr, -sz / 2, -sz / 2, sz, sz);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(render);
+    }
+
+
+      let gameMounted = false;
+
+      function mount() {
+        gameMounted = true;
+        isIntroPlaying = true;
+        document.getElementById("view-game").classList.add("is-mounted");
+        document.title = "Sling To Beetroot 💘";
+        const overlay = document.getElementById("introOverlay");
+        overlay.style.display = "flex";
+        overlay.classList.remove("hidden");
+        resize();
+        loadStage(0);
+        lastNow = performance.now();
+        rafId = requestAnimationFrame(render);
+        runCharacterIntro();
+      }
+
+      function unmount() {
+        gameMounted = false;
+        clearTimeout(resetTimeoutId);
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        document.getElementById("view-game").classList.remove("is-mounted");
+      }
+
+      function onVisibility(hidden) {
+        if (!gameMounted) return;
+        if (hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          lastNow = performance.now();
+          rafId = requestAnimationFrame(render);
+        }
+      }
+
+      async function runCharacterIntro() {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const p1 = document.getElementById("introAngry");
+        const p2 = document.getElementById("introBeet");
+        const overlay = document.getElementById("introOverlay");
+        p1.style.opacity = "0";
+        p2.style.opacity = "0";
+
+        await wait(160);
+        if (!gameMounted) return;
+        await p1.animate(
+          [{ opacity: 0, transform: "scale(0.84)" }, { opacity: 1, transform: "scale(1)" }],
+          { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        ).finished;
+        await wait(850);
+        if (!gameMounted) return;
+        await p1.animate(
+          [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.06)" }],
+          { duration: 420, easing: "ease-in", fill: "forwards" }
+        ).finished;
+
+        if (!gameMounted) return;
+        await p2.animate(
+          [{ opacity: 0, transform: "scale(0.84)" }, { opacity: 1, transform: "scale(1)" }],
+          { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        ).finished;
+        await wait(850);
+        if (!gameMounted) return;
+        await p2.animate(
+          [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.06)" }],
+          { duration: 420, easing: "ease-in", fill: "forwards" }
+        ).finished;
+
+        if (!gameMounted) return;
+        overlay.classList.add("hidden");
+        isIntroPlaying = false;
+        birdSpawnAnim = 0;
+        setTimeout(() => { if (gameMounted) overlay.style.display = "none"; }, 720);
+      }
+
+      return { mount, unmount, onResize: () => { if (gameMounted) resize(); }, onVisibility };
+
+    })();
+
+    // =========================================================================
+    // STAGE MODULE 3: ENDING NOTE & FIREWORKS
+    // =========================================================================
+    const OutroModule = (function buildOutroModule() {
+      
+      const LINES = [
+        { text: "Did you like it?", cls: "" },
+        { text: "This website took", cls: "" },
+        { text: "51 days and", cls: "is-stat" },
+        { text: "total of", cls: "" },
+        { text: "148 hours", cls: "is-stat" },
+        { text: "32 minutes", cls: "is-stat" },
+        { text: "the code of this website", cls: "" },
+        { text: "consist of", cls: "" },
+        { text: "1,84,960 letters", cls: "is-stat" },
+        { text: "by angrybird ⚡", cls: "is-stat" }
+      ];
+
+      const canvas = document.getElementById("finaleCanvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      const lineWrap = document.getElementById("lineWrap");
+      const creditText = document.getElementById("creditText");
+      const replayBtn = document.getElementById("replayBtn");
+
+      function makeEmojiSprite(emoji, dim = 96) {
+        const c = document.createElement("canvas");
+        c.width = dim; c.height = dim;
+        const g = c.getContext("2d");
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.font = `${Math.round(dim * 0.72)}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+        g.fillText(emoji, dim / 2, dim * 0.545);
+        return c;
+      }
+
+      const emojiSprites = ["💗", "💖", "💘", "🎀", "✨"].map((e) => makeEmojiSprite(e, 96));
+
+      function makeTiltedHeart(angle, dim = 80) {
+        const c = document.createElement("canvas");
+        c.width = dim; c.height = dim;
+        const g = c.getContext("2d");
+        g.translate(dim / 2, dim / 2);
+        if (angle) g.rotate(angle);
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.font = `${Math.round(dim * 0.68)}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+        g.fillText("💗", 0, dim * 0.04);
+        return c;
+      }
+      const HEART_FLOW_SPRITES = [
+        makeTiltedHeart(-0.20, 80),
+        makeTiltedHeart( 0.00, 80),
+        makeTiltedHeart( 0.20, 80)
+      ];
+
+      const fireflySprite = document.createElement("canvas");
+      fireflySprite.width = 48; fireflySprite.height = 48;
+      const fCtx = fireflySprite.getContext("2d");
+      const fGrad = fCtx.createRadialGradient(24, 24, 0, 24, 24, 24);
+      fGrad.addColorStop(0, "rgba(255, 248, 242, 0.96)");
+      fGrad.addColorStop(0.35, "rgba(255, 146, 186, 0.48)");
+      fGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+      fCtx.fillStyle = fGrad;
+      fCtx.fillRect(0, 0, 48, 48);
+
+      let W = 0, H = 0, rafId = null, outroMounted = false;
+      let fireflies = [], risingHearts = [], fireworks = [], shockRings = [];
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        const d = getOptimalDpr();
+        canvas.width = Math.floor(W * d);
+        canvas.height = Math.floor(H * d);
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+      }
+
+      function makeRisingHeart(init = false) {
+        const base = Math.max(16, Math.min(40, Math.min(W, H) * 0.048));
+        const size = base * (0.58 + Math.random() * 0.74);
+        return {
+          x: Math.random() * W,
+          y: init ? Math.random() * (H + size * 2) - size : H + size + Math.random() * 50,
+          vy: (H * 0.0013) + Math.random() * (H * 0.0014),
+          size,
+          alpha: 0.24 + Math.random() * 0.44,
+          phase: Math.random() * Math.PI * 2,
+          sway: 7 + Math.random() * 13,
+          spr: HEART_FLOW_SPRITES[Math.floor(Math.random() * 3)]
+        };
+      }
+
+      function makeFirefly(init = false) {
+        return {
+          x: Math.random() * W,
+          y: init ? Math.random() * H : H + 20,
+          vy: 0.2 + Math.random() * 0.35,
+          size: 6 + Math.random() * 14,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.018 + Math.random() * 0.024,
+          sway: 8 + Math.random() * 14,
+          alpha: 0.18 + Math.random() * 0.36
+        };
+      }
+
+      function initParticles() {
+        fireflies = [];
+        for (let i = 0; i < 24; i++) fireflies.push(makeFirefly(true));
+        risingHearts = [];
+        const hc = W >= 768 ? 60 : 42;
+        for (let i = 0; i < hc; i++) risingHearts.push(makeRisingHeart(true));
+      }
+
+      function launchFireworkBurst(cx, cy, count = 48) {
+        shockRings.push({ x: cx, y: cy, r: 10, maxR: Math.min(W, H) * 0.5, alpha: 0.78 });
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+          const spd = 2.1 + Math.random() * 6.6;
+          const useEmoji = i % 2 === 0;
+          fireworks.push({
+            spr: useEmoji ? emojiSprites[i % emojiSprites.length] : fireflySprite,
+            x: cx, y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.6,
+            gravity: 0.048,
+            size: useEmoji ? (18 + Math.random() * 20) : (10 + Math.random() * 14),
+            rot: (Math.random() - 0.5) * 0.9,
+            vrot: (Math.random() - 0.5) * 0.08,
+            life: 1,
+            decay: 0.0062 + Math.random() * 0.0055
+          });
+        }
+      }
+
+      let lastT = performance.now();
+      function render(now) {
+        if (!outroMounted || document.hidden) { rafId = null; return; }
+        const dt = Math.min((now - lastT) / 16.667, 2);
+        lastT = now;
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < fireflies.length; i++) {
+          const p = fireflies[i];
+          p.y -= p.vy * dt;
+          p.phase += p.speed * dt;
+          const x = p.x + Math.sin(p.phase * 0.7) * p.sway;
+          ctx.globalAlpha = p.alpha * (0.4 + 0.6 * Math.sin(p.phase));
+          ctx.drawImage(fireflySprite, x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          if (p.y < -24) fireflies[i] = makeFirefly(false);
+        }
+
+        for (let i = 0; i < risingHearts.length; i++) {
+          const h = risingHearts[i];
+          h.y -= h.vy * dt;
+          h.phase += 0.024 * dt;
+          const x = h.x + Math.sin(h.phase) * h.sway;
+          let edgeFade = 1;
+          if (h.y > H - 45) edgeFade = Math.max(0, (H + h.size - h.y) / (h.size + 45));
+          else if (h.y < 90) edgeFade = Math.max(0, (h.y + h.size) / (h.size + 90));
+          ctx.globalAlpha = h.alpha * edgeFade;
+          ctx.drawImage(h.spr, x - h.size / 2, h.y - h.size / 2, h.size, h.size);
+          if (h.y < -h.size) risingHearts[i] = makeRisingHeart(false);
+        }
+
+        for (let i = shockRings.length - 1; i >= 0; i--) {
+          const r = shockRings[i];
+          r.r += (r.maxR - r.r) * Math.min(1, 0.075 * dt);
+          r.alpha -= 0.015 * dt;
+          if (r.alpha <= 0) { shockRings.splice(i, 1); continue; }
+          ctx.strokeStyle = `rgba(255, 168, 206, ${r.alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        for (let i = fireworks.length - 1; i >= 0; i--) {
+          const b = fireworks[i];
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.vy += b.gravity * dt;
+          b.vx *= Math.pow(0.982, dt);
+          b.rot += b.vrot * dt;
+          b.life -= b.decay * dt;
+          if (b.life <= 0) { fireworks.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, b.life * 1.3);
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rot);
+          const s = b.size * (0.45 + 0.55 * b.life);
+          ctx.drawImage(b.spr, -s / 2, -s / 2, s, s);
+          ctx.restore();
+        }
+
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(render);
+      }
+
+      replayBtn.addEventListener("click", () => {
+        SharedBGM.fadeOut();
+        setTimeout(() => { window.location.href = "index.html"; }, 480);
+      });
+
+      async function runCredits() {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        if (document.fonts && document.fonts.ready) {
+          await Promise.race([document.fonts.ready, wait(450)]);
+        }
+        await wait(350);
+        if (!outroMounted) return;
+
+        for (let i = 0; i < LINES.length; i++) {
+          if (!outroMounted) return;
+          const item = LINES[i];
+          creditText.textContent = item.text;
+          creditText.className = `credit-text ${item.cls}`;
+
+          const aIn = lineWrap.animate(
+            [{ opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.95)" }, { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }],
+            { duration: 1000, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+          );
+          await aIn.finished;
+
+          const aHold = lineWrap.animate(
+            [{ transform: "translate3d(0, 0, 0) scale(1)" }, { transform: "translate3d(0, -3px, 0) scale(1.022)" }],
+            { duration: 1850, easing: "ease-in-out", fill: "forwards" }
+          );
+          await aHold.finished;
+
+          const aOut = lineWrap.animate(
+            [{ opacity: 1, transform: "translate3d(0, -3px, 0) scale(1.022)" }, { opacity: 0, transform: "translate3d(0, -14px, 0) scale(1.04)" }],
+            { duration: 820, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
+          );
+          await aOut.finished;
+          aIn.cancel(); aHold.cancel(); aOut.cancel();
+          await wait(160);
+        }
+
+        if (!outroMounted) return;
+        creditText.textContent = "I LOVE YOU";
+        creditText.className = "credit-text is-final";
+        launchFireworkBurst(W * 0.5, H * 0.5, 64);
+        setTimeout(() => { if (outroMounted) launchFireworkBurst(W * 0.26, H * 0.36, 38); }, 650);
+        setTimeout(() => { if (outroMounted) launchFireworkBurst(W * 0.74, H * 0.38, 38); }, 1250);
+
+        lineWrap.animate(
+          [{ opacity: 0, transform: "translate3d(0, 12px, 0) scale(0.92)" }, { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }],
+          { duration: 2200, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        );
+
+        setTimeout(() => { if (outroMounted) replayBtn.classList.add("visible"); }, 4200);
+      }
+
+      function mount() {
+        outroMounted = true;
+        document.getElementById("view-outro").classList.add("is-mounted");
+        document.title = "For Beetroot 💖";
+        resize();
+        initParticles();
+        lastT = performance.now();
+        rafId = requestAnimationFrame(render);
+        runCredits();
+      }
+
+      function unmount() {
+        outroMounted = false;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        document.getElementById("view-outro").classList.remove("is-mounted");
+      }
+
+      function onVisibility(hidden) {
+        if (!outroMounted) return;
+        if (hidden) {
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!rafId) {
+          lastT = performance.now();
+          rafId = requestAnimationFrame(render);
+        }
+      }
+
+      return { mount, unmount, onResize: () => { if (outroMounted) { resize(); initParticles(); } }, onVisibility };
+
+    })();
+
+    // =========================================================================
+    // MASTER ZERO-RELOAD ROUTER (ALBUM -> GAME -> OUTRO, CONTINUOUS bgm.mp3!)
+    // =========================================================================
+    const STAGES_MAP = {
+      album: AlbumModule,
+      game: GameModule,
+      outro: OutroModule
+    };
+
+    const chapterVeil = document.getElementById("chapterVeil");
+    let activeStage = null;
+    let switching = false;
+
+    window.switchSuperStage = function switchSuperStage(target) {
+      if (switching || !STAGES_MAP[target] || activeStage === target) return;
+      switching = true;
+
+      // Keep bgm.mp3 playing smoothly — gently adjust volume for game SFX vs cinema outro!
+      if (target === "game") SharedBGM.rampVolumeTo(0.52, 700);
+      else if (target === "outro") SharedBGM.rampVolumeTo(0.72, 900);
+      else SharedBGM.rampVolumeTo(0.76, 700);
+
+      chapterVeil.classList.add("active");
+      setTimeout(() => {
+        if (activeStage && STAGES_MAP[activeStage]) {
+          STAGES_MAP[activeStage].unmount();
+        }
+        activeStage = target;
+        STAGES_MAP[target].mount();
+        requestAnimationFrame(() => {
+          chapterVeil.classList.remove("active");
+          switching = false;
+        });
+      }, 660);
+    };
+
+    window.addEventListener("resize", () => {
+      if (activeStage && STAGES_MAP[activeStage]) STAGES_MAP[activeStage].onResize();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (activeStage && STAGES_MAP[activeStage]) STAGES_MAP[activeStage].onVisibility(document.hidden);
+    });
+
+    (function bootSuperContinue() {
+      const hash = (window.location.hash || "").replace("#", "").toLowerCase();
+      const start = STAGES_MAP[hash] ? hash : "album";
+      activeStage = start;
+      if (start === "game") SharedBGM.rampVolumeTo(0.52, 400);
+      STAGES_MAP[start].mount();
     })();
   </script>
 </body>
