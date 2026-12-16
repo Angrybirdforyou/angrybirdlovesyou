@@ -1034,7 +1034,7 @@
 <body>
 
   <!-- ONE Continuous bgm.mp3 Audio Element Across Album -> 5-Stage Game -> Ending Note! -->
-  <audio id="albumAudio" src="bgm.mp3?v=11" preload="auto" playsinline webkit-playsinline loop></audio>
+  <audio id="albumAudio" src="perfect.mp3" preload="auto" playsinline webkit-playsinline loop></audio>
 
   <div id="chapterVeil"></div>
 
@@ -1084,8 +1084,8 @@
 
           <div class="vinyl-meta">
             <div class="track-head">
-              <div class="track-title">FOR MY KUHU 💗</div>
-              <div class="track-times"><span id="timeCur">00:00</span> / <span id="timeTotal">02:15</span></div>
+              <div class="track-title">PERFECT · FOR KUHU 💗</div>
+              <div class="track-times"><span id="timeCur">00:00</span> / <span id="timeTotal">01:54</span></div>
             </div>
 
             <div class="wave-scrubber" id="waveScrubber" role="slider" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1181,12 +1181,12 @@
       if (isHttp && "caches" in window) {
         caches.keys().then((keys) => {
           keys.forEach((k) => {
-            if (k !== "angrybird-media-v11" && k.startsWith("angrybird-")) caches.delete(k);
+            if (k !== "angrybird-media-v12" && k.startsWith("angrybird-")) caches.delete(k);
           });
         }).catch(() => {});
       }
       if (isHttp && "serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js?v=11", { scope: "./" })
+        navigator.serviceWorker.register("./sw.js?v=12", { scope: "./" })
           .then((reg) => { if (reg && typeof reg.update === "function") reg.update().catch(() => {}); })
           .catch(() => {});
       }
@@ -1379,7 +1379,7 @@
       bgAudio.addEventListener("error", () => {
         if (!fallbackTried) {
           fallbackTried = true;
-          bgAudio.src = "./bgm.mp3";
+          bgAudio.src = "./perfect.mp3";
           bgAudio.load();
         }
       });

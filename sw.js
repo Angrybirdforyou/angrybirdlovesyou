@@ -1,4 +1,4 @@
-const CACHE_NAME = "angrybird-media-v11";
+const CACHE_NAME = "angrybird-media-v12";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
