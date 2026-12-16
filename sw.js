@@ -1,4 +1,4 @@
-const CACHE_NAME = "angrybird-media-v10";
+const CACHE_NAME = "angrybird-media-v11";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -24,7 +24,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // ONLY cache static images. HTML, CSS, JS, and MP3 audio ALWAYS bypass SW for 100% native playback!
+  // ONLY cache static images. HTML, CSS, JS, and MP3 audio ALWAYS load directly from network!
   const p = url.pathname.toLowerCase();
   const isImage = p.endsWith(".jpg") || p.endsWith(".jpeg") || p.endsWith(".png") || p.endsWith(".webp");
   if (!isImage) return;

@@ -382,9 +382,9 @@
   <div class="exit-veil" id="exitVeil"></div>
 
   <script>
-    const CORRECT_PIN = "26";
+    const CORRECT_PIN = "18";
     const NEXT_PAGE = "surprise.html";
-    const CACHE_NAME = "angrybird-media-v10";
+    const CACHE_NAME = "angrybird-media-v11";
 
     const HAPTICS_OK = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
     function haptic(pat) {
@@ -431,7 +431,7 @@
 
       if (isHttp && "serviceWorker" in navigator) {
         try {
-          const reg = await navigator.serviceWorker.register("./sw.js?v=10", { scope: "./" });
+          const reg = await navigator.serviceWorker.register("./sw.js?v=11", { scope: "./" });
           if (reg && typeof reg.update === "function") reg.update().catch(() => {});
         } catch (_) {}
       }
