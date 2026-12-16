@@ -1,0 +1,34 @@
+/* ============================================================================
+   Angrybird Loves You — Universal Multi-Resolution & FHD/4K Crispness Layer
+   Guarantees 0% overflow and zero zoom-out needed across phones, tablets,
+   125%-scaled 768p laptops, 1080p FHD, and 4K displays.
+   ============================================================================ */
+
+/* Desktop / Laptop sharpness without ever inflating height on compact viewports */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  html {
+    font-size: clamp(11.5px, min(2.1vw, 1.78dvh), 16.5px) !important;
+  }
+
+  body {
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+
+  svg {
+    shape-rendering: geometricPrecision;
+  }
+
+  img {
+    image-rendering: auto;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+}
+
+/* Large FHD / QHD / 4K Monitors Only (Safe Vertical Clearance >= 900px) */
+@media (min-width: 1400px) and (min-height: 900px) and (hover: hover) and (pointer: fine) {
+  html {
+    font-size: clamp(15px, 1.76dvh, 19px) !important;
+  }
+}

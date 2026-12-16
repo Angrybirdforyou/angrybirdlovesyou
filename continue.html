@@ -1,395 +1,1724 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perfect GPU Memory Stream</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <style>
-        body, html {
-            margin: 0; padding: 0; width: 100%; height: 100%;
-            background-color: #030303; 
-            overflow: hidden;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-            cursor: pointer;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kuhu's Photo Album 🎀💗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0e0208;
+      --rose-main: #ff4d8d;
+      --rose-soft: #ff9ec2;
+      --rose-gold: #ffdce9;
+      --text-main: #fff6fa;
+      --text-muted: rgba(255, 224, 236, 0.72);
+    }
 
-        /* --- Premium Intro Screen Styles --- */
-        #intro-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #030303;
-            z-index: 100;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            pointer-events: none; 
-        }
+    html {
+      font-size: clamp(11px, min(3.35vw, 1.72dvh), 16px);
+    }
 
-        .intro-text {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 16px;
-            letter-spacing: 8px;
-            text-transform: uppercase;
-            font-weight: 300;
-            opacity: 0;
-            text-align: center;
-            padding: 0 20px;
-            will-change: transform, opacity; /* Hardware acceleration */
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-        #webgl-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: manipulation;
+    }
 
-        .ui-layer {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 10; pointer-events: none; display: flex; flex-direction: column;
-            justify-content: space-between; padding: 40px 25px; box-sizing: border-box;
-            opacity: 0; /* Hidden initially, revealed after intro */
-        }
+    /* Deep Royal Velvet-Pink Atmosphere */
+    body {
+      min-height: 100dvh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(0.75rem, env(safe-area-inset-top)) 0.9rem max(0.85rem, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 77, 141, 0.30) 0%, transparent 48%),
+        radial-gradient(circle at 84% 86%, rgba(190, 20, 92, 0.34) 0%, transparent 50%),
+        radial-gradient(circle at 50% 46%, #2c071a 0%, #100209 100%);
+    }
 
-        .top-bar {
-            display: flex; justify-content: space-between; align-items: center;
-            color: rgba(255, 255, 255, 0.6); font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
-        }
+    /* Single 60fps Canvas: 2x Parallax Rising 💗 Hearts + Dynamic Aura + Keepsake Showcase + Mirror Reflection + Zoom */
+    #albumCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
 
-        .logo { font-weight: 600; color: #fff; letter-spacing: 4px; font-size: 13px;}
-        .progress-indicator { display: flex; gap: 6px; align-items: center; }
+    #albumCanvas.zoom-top {
+      z-index: 45;
+      pointer-events: auto;
+      cursor: zoom-out;
+    }
 
-        .progress-dot {
-            width: 5px; height: 5px; border-radius: 50%;
-            background: rgba(255,255,255,0.2); transition: 0.3s;
-        }
-        .progress-dot.active { background: #fff; transform: scale(1.5); }
+    /* Opening Title Overlay */
+    #introStage {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.8rem;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(28, 4, 16, 0.48) 0%, rgba(10, 1, 6, 0.80) 100%);
+      transition: opacity 0.88s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-        .instruction {
-            align-self: center; text-align: center;
-            color: rgba(255, 255, 255, 0.9); font-size: 12px;
-            letter-spacing: 4px; text-transform: uppercase;
-            opacity: 0; transform: translateY(10px); text-shadow: 0 2px 10px rgba(0,0,0,0.8);
-        }
+    #introStage.hidden {
+      opacity: 0;
+    }
 
-        .loading-ring {
-            display: inline-block; width: 12px; height: 12px;
-            border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff;
-            animation: spin 1s ease-in-out infinite; margin-left: 10px; opacity: 0; transition: opacity 0.3s;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .is-buffering .loading-ring { opacity: 1; }
-    </style>
+    .intro-kicker {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.38em;
+      padding-left: 0.38em;
+      color: var(--rose-soft);
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+      opacity: 0;
+    }
+
+    .intro-headline {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.2rem, 4.6vw, 2.45rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      line-height: 1.45;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 0 18px rgba(255, 224, 238, 0.55),
+        0 0 42px rgba(255, 77, 141, 0.5);
+      max-width: min(36rem, 90vw);
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.96);
+    }
+
+    /* Couture Album Header — "Kuhu's" in Bubbly Cursive */
+    .album-header {
+      position: relative;
+      z-index: 14;
+      width: 100%;
+      max-width: 46rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      opacity: 0;
+      transform: translate3d(0, -8px, 0);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .album-header.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .album-title {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+
+    .kuhu-script {
+      font-family: "Pacifico", cursive;
+      font-weight: 400;
+      font-size: clamp(1.48rem, 5.4vw, 2.15rem);
+      color: #ff9ec9;
+      display: inline-block;
+      transform: rotate(-3deg);
+      margin-right: 0.28em;
+      text-shadow:
+        0 0 0.65rem rgba(255, 110, 175, 0.78),
+        0 0 1.45rem rgba(255, 62, 138, 0.46);
+    }
+
+    .album-main-words {
+      font-family: "Playfair Display", Georgia, serif;
+      font-weight: 600;
+      font-size: clamp(1.22rem, 4.4vw, 1.82rem);
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #ffffff 15%, #ffd9e7 66%, #ff95bf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .album-bow {
+      display: inline-block;
+      margin-left: 0.18em;
+      font-size: clamp(1rem, 3.6vw, 1.35rem);
+      filter: drop-shadow(0 0 0.6rem rgba(255, 77, 141, 0.6));
+    }
+
+    .count-pill {
+      flex-shrink: 0;
+      padding: 0.28rem 0.78rem;
+      border-radius: 999px;
+      background: rgba(24, 5, 15, 0.72);
+      border: 1px solid rgba(255, 206, 226, 0.36);
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: #ffdce9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clean Full-Height Interactive Stage (Zero Captions Beneath Photos!) */
+    .album-stage {
+      position: relative;
+      z-index: 12;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .album-stage:active {
+      cursor: grabbing;
+    }
+
+    /* Bottom Cluster: Compact 1-Step Controls + Docked Mini-Vinyl Player */
+    .bottom-cluster {
+      position: relative;
+      z-index: 16;
+      width: 100%;
+      max-width: 46rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.56rem;
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bottom-cluster.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    .controls-and-player {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.56rem;
+    }
+
+    @media (orientation: landscape) and (min-width: 720px) {
+      .controls-and-player {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.2rem;
+      }
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      flex-wrap: nowrap;
+      max-width: 100%;
+    }
+
+    .nav-btn {
+      width: 2.38rem;
+      height: 2.38rem;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 206, 226, 0.36);
+      background: rgba(24, 5, 15, 0.72);
+      color: #ffdce9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.16s ease, opacity 0.2s ease;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.26;
+      pointer-events: none;
+    }
+
+    .nav-btn:active {
+      transform: scale(0.9);
+      background: rgba(255, 77, 141, 0.45);
+    }
+
+    @media (hover: hover) {
+      .nav-btn:hover {
+        background: rgba(255, 77, 141, 0.24);
+        border-color: rgba(255, 214, 232, 0.72);
+      }
+    }
+
+    .nav-btn svg {
+      width: 1rem;
+      height: 1rem;
+      stroke: currentColor;
+      stroke-width: 2.4;
+      fill: none;
+    }
+
+    /* Sleek 24-Photo Pearl Micro-Dot Bar (Zero Overflow on 360px Phones!) */
+    .dots-row {
+      display: flex;
+      align-items: center;
+      gap: 0.17rem;
+      max-width: min(16.2rem, 66vw);
+      justify-content: center;
+      flex-wrap: nowrap;
+    }
+
+    .a-dot {
+      width: 0.24rem;
+      height: 0.24rem;
+      border-radius: 99px;
+      background: rgba(255, 206, 226, 0.26);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: width 0.26s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease;
+    }
+
+    .a-dot.seen {
+      background: rgba(255, 136, 184, 0.64);
+    }
+
+    .a-dot.active {
+      width: 0.9rem;
+      background: linear-gradient(90deg, #ff5d98, #ffe4f0, #ffffff);
+      box-shadow: 0 0 10px rgba(255, 92, 152, 0.72);
+    }
+
+    .game-cta-btn {
+      padding: 0.48rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 224, 238, 0.78);
+      background: linear-gradient(135deg, #ff4d8d 0%, #d81b60 60%, #ff78a8 100%);
+      color: #ffffff;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 0.36rem;
+      box-shadow: 0 0.38rem 1.3rem rgba(255, 77, 141, 0.5);
+      transition: transform 0.14s ease;
+    }
+
+    .game-cta-btn.show {
+      display: inline-flex;
+      animation: ctaPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes ctaPop {
+      from { opacity: 0; transform: scale(0.9); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .game-cta-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Docked Mini-Vinyl + Live 60fps Heartbeat Waveform Player */
+    .vinyl-dock {
+      width: min(23.5rem, 92vw);
+      border-radius: 1.25rem;
+      padding: 0.48rem 0.68rem 0.46rem;
+      background: linear-gradient(155deg, rgba(255, 224, 236, 0.11), rgba(20, 3, 12, 0.90));
+      border: 1px solid rgba(255, 202, 224, 0.32);
+      box-shadow:
+        0 0.75rem 2rem rgba(0, 0, 0, 0.6),
+        0 0 1.2rem rgba(255, 77, 141, 0.18),
+        inset 0 1px 0 rgba(255, 240, 246, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 0.62rem;
+      flex-shrink: 0;
+    }
+
+    .vinyl-disc-wrap {
+      position: relative;
+      width: 2.55rem;
+      height: 2.55rem;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vinyl-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #19040e 0%, #19040e 9%, #ff6aa2 10%, #ff9ec4 24%, #200612 26%, #100208 42%, #240815 44%, #0e0207 62%, #240815 64%, #0b0106 84%, #ffd6e6 96%, #ff5c98 100%);
+      box-shadow: 0 0.2rem 0.75rem rgba(0, 0, 0, 0.62), 0 0 0.8rem rgba(255, 77, 141, 0.35);
+      position: relative;
+      animation: spinVinyl 5.2s linear infinite;
+      animation-play-state: paused;
+      will-change: transform;
+    }
+
+    .vinyl-disc.spinning {
+      animation-play-state: running;
+    }
+
+    .vinyl-disc::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 20deg,
+        transparent 0deg,
+        rgba(255, 232, 242, 0.18) 38deg,
+        transparent 75deg,
+        transparent 180deg,
+        rgba(255, 232, 242, 0.15) 218deg,
+        transparent 255deg
+      );
+      pointer-events: none;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .vinyl-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+    }
+
+    .track-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .track-title {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: #fff6fa;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-times {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.56rem;
+      font-weight: 600;
+      color: rgba(255, 224, 238, 0.74);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .wave-scrubber {
+      position: relative;
+      width: 100%;
+      cursor: pointer;
+      touch-action: none;
+      padding: 0.04rem 0;
+    }
+
+    .wave-scrubber::before {
+      content: "";
+      position: absolute;
+      inset: -0.45rem -0.15rem -0.45rem;
+    }
+
+    #waveCanvas {
+      display: block;
+      width: 100%;
+      height: 1.05rem;
+      pointer-events: none;
+    }
+
+    .scrub-rail {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      border-radius: 999px;
+      background: rgba(255, 214, 232, 0.24);
+      margin-top: 0.18rem;
+      pointer-events: none;
+    }
+
+    .scrub-fill {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff6ea8, #ffffff);
+    }
+
+    .scrub-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 0.54rem;
+      height: 0.54rem;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0.5rem rgba(255, 255, 255, 0.95), 0 0 0.8rem rgba(255, 77, 141, 0.85);
+      transform: translate3d(-50%, -50%, 0);
+    }
+
+    .play-btn {
+      position: relative;
+      width: 2.2rem;
+      height: 2.2rem;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid #ffe0ec;
+      background: linear-gradient(135deg, #ff4d8d, #d81b60);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 0.25rem 0.85rem rgba(255, 77, 141, 0.45);
+      transition: transform 0.12s ease;
+    }
+
+    .play-btn::before {
+      content: "";
+      position: absolute;
+      inset: -0.4rem;
+      border-radius: 50%;
+    }
+
+    .play-btn:active {
+      transform: scale(0.9);
+    }
+
+    .play-btn svg {
+      width: 0.92rem;
+      height: 0.92rem;
+      fill: currentColor;
+    }
+
+    /* Minimal Caption-Free Zoom Return Hint */
+    .zoom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(1.35rem, env(safe-area-inset-bottom) + 0.7rem);
+      z-index: 50;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .zoom-bar.show {
+      opacity: 1;
+    }
+
+    .zoom-bar-hint {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 238, 0.56);
+    }
+
+    .exit-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: radial-gradient(circle at 50% 50%, #2a0718 0%, #0e0208 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .exit-veil.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+  <link rel="stylesheet" href="sharp.css">
 </head>
 <body>
 
-    <div id="intro-screen">
-        <div class="intro-text">EVERY PHOTO HOLDS A MEMORY</div>
-    </div>
+  <canvas id="albumCanvas"></canvas>
+  <audio id="albumAudio" src="bgm.mp3" preload="auto" loop></audio>
 
-    <div class="ui-layer">
-        <div class="top-bar">
-            <div class="logo">MEMORIES <div class="loading-ring" id="loader"></div></div>
-            <div class="progress-indicator" id="progressDots"></div>
+  <!-- Opening Title Reveal -->
+  <section id="introStage" aria-label="Album intro">
+    <div class="intro-kicker" id="introKicker">FOR MY FAVORITE PERSON 🎀</div>
+    <h1 class="intro-headline" id="introHeadline">EVERY PHOTO HOLDS A MEMORY</h1>
+  </section>
+
+  <!-- Couture Header: "Kuhu's" in Bubbly Cursive + "Photo Album 🎀" -->
+  <header class="album-header" id="albumHeader">
+    <h1 class="album-title">
+      <span class="kuhu-script">Kuhu's</span>
+      <span class="album-main-words">Photo Album</span>
+      <span class="album-bow">🎀</span>
+    </h1>
+    <div class="count-pill" id="countPill">01 / 24</div>
+  </header>
+
+  <!-- Pure Uninterrupted Photo Stage (Zero Captions / Zero One-Liners) -->
+  <main class="album-stage" id="albumStage"></main>
+
+  <!-- Bottom Cluster: Strict 1-Step Controls + Mini-Vinyl Player -->
+  <footer class="bottom-cluster" id="bottomCluster">
+    <div class="controls-and-player">
+      <div class="nav-group">
+        <button type="button" class="nav-btn" id="prevBtn" aria-label="Previous photo">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <div class="dots-row" id="dotsRow"></div>
+        <button type="button" class="nav-btn" id="nextBtn" aria-label="Next photo">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <button type="button" class="game-cta-btn" id="gameCtaBtn">
+          <span>Play Game 💘</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- Docked Mini-Vinyl + Live 60fps Heartbeat Waveform Player -->
+      <section class="vinyl-dock" aria-label="Album music player">
+        <div class="vinyl-disc-wrap" aria-hidden="true">
+          <div class="vinyl-disc" id="vinylDisc"></div>
         </div>
-        <div class="instruction" id="instruction">Tap screen to transition</div>
+
+        <div class="vinyl-meta">
+          <div class="track-head">
+            <div class="track-title">FOR MY KUHU 💗</div>
+            <div class="track-times"><span id="timeCur">00:00</span> / <span id="timeTotal">02:15</span></div>
+          </div>
+
+          <div class="wave-scrubber" id="waveScrubber" role="slider" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <canvas id="waveCanvas"></canvas>
+            <div class="scrub-rail">
+              <div class="scrub-fill" id="scrubFill"></div>
+              <div class="scrub-thumb" id="scrubThumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="play-btn" id="playPauseBtn" aria-label="Play or pause song">
+          <svg id="playIcon" viewBox="0 0 24 24"><polygon points="7,4 20,12 7,20"></polygon></svg>
+          <svg id="pauseIcon" viewBox="0 0 24 24" style="display:none;"><rect x="6" y="4" width="4.5" height="16" rx="1"></rect><rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect></svg>
+        </button>
+      </section>
     </div>
+  </footer>
 
-    <div id="webgl-container"></div>
+  <!-- Caption-Free Fullscreen Zoom Hint -->
+  <div class="zoom-bar" id="zoomBar" aria-hidden="true">
+    <div class="zoom-bar-hint">Tap anywhere to return</div>
+  </div>
 
-    <script>
-        // --- Configuration ---
-        const imageSources = ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '5.jpg', '6.jpg', '7.jpg', '8.jpg'];
-        let currentIndex = 0;
-        
-        const TOTAL_PARTICLES = 80000; 
+  <div class="exit-veil" id="exitVeil"></div>
 
-        // State Flags
-        let isAnimating = true; // Lock interactions initially
-        let isNextImageReady = false; 
-        let isIntroComplete = false;
-        let isFirstLoad = true;
-
-        // UI Setup
-        const dotsContainer = document.getElementById('progressDots');
-        imageSources.forEach((_, i) => {
-            const dot = document.createElement('div');
-            dot.className = `progress-dot ${i === 0 ? 'active' : ''}`;
-            dotsContainer.appendChild(dot);
+  <script>
+    (function purgeOldCaches() {
+      if (!("caches" in window)) return;
+      caches.keys().then((keys) => {
+        keys.forEach((k) => {
+          if (k !== "angrybird-media-v9" && k.startsWith("angrybird-")) caches.delete(k);
         });
+      }).catch(() => {});
+    })();
 
-        // --- Three.js Setup ---
-        const container = document.getElementById('webgl-container');
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 1, 10000);
-        camera.position.z = 1000;
+    const NEXT_PAGE = "game.html";
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
-        renderer.setPixelRatio(window.devicePixelRatio);
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        container.appendChild(renderer.domElement);
+    // 16 Curated Real Photos (Zero Captions / Zero One-Liners)
+    const PHOTOS = [
+      "1.jpg", "3.jpg", "4.jpg", "6.jpg", "27.jpg",
+      "8.jpg", "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg", "16.jpg", "28.jpg",
+      "17.jpg", "18.jpg", "19.jpg", "20.jpg", "21.jpg", "22.jpg", "29.jpg",
+      "23.jpg", "24.jpg", "25.jpg", "26.jpg"
+    ];
 
-        // --- 1. The Solid Image Plane ---
-        const planeGeo = new THREE.PlaneGeometry(1, 1);
-        const planeMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
-        const imagePlane = new THREE.Mesh(planeGeo, planeMat);
-        scene.add(imagePlane);
+    const HAPTICS_OK = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+    function haptic(p) { if (HAPTICS_OK) try { navigator.vibrate(p); } catch (_) {} }
 
-        // --- 2. The Particle System ---
-        const vertexShader = `
-            attribute vec3 targetPosition;
-            attribute vec3 color;
-            uniform float uProgress;
-            uniform float uPixelRatio;
-            uniform float uSize;
-            varying vec3 vColor;
-            void main() {
-                vColor = color;
-                vec3 mixedPos = mix(position, targetPosition, uProgress);
-                vec4 mvPosition = modelViewMatrix * vec4(mixedPos, 1.0);
-                gl_PointSize = uSize * uPixelRatio * (1000.0 / -mvPosition.z);
-                gl_Position = projectionMatrix * mvPosition;
-            }
-        `;
-        const fragmentShader = `
-            uniform float uAlpha;
-            varying vec3 vColor;
-            void main() {
-                gl_FragColor = vec4(vColor, uAlpha);
-            }
-        `;
+    function isDesktop() {
+      return window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768;
+    }
 
-        const uniforms = {
-            uProgress: { value: 0.0 }, 
-            uPixelRatio: { value: window.devicePixelRatio },
-            uSize: { value: 3.0 },
-            uAlpha: { value: 1.0 }
-        };
+    function getOptimalDpr() {
+      const raw = window.devicePixelRatio || 1;
+      return isDesktop() ? Math.max(1.5, Math.min(raw, 2)) : Math.min(raw, 2);
+    }
 
-        const particleMaterial = new THREE.ShaderMaterial({
-            vertexShader, fragmentShader, uniforms,
-            transparent: true, depthTest: false
-        });
+    const canvas = document.getElementById("albumCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
 
-        const geometry = new THREE.BufferGeometry();
-        const activePositions = new Float32Array(TOTAL_PARTICLES * 3);
-        const activeTargets = new Float32Array(TOTAL_PARTICLES * 3);
-        const activeColors = new Float32Array(TOTAL_PARTICLES * 3);
+    const introStage = document.getElementById("introStage");
+    const introKicker = document.getElementById("introKicker");
+    const introHeadline = document.getElementById("introHeadline");
+    const albumHeader = document.getElementById("albumHeader");
+    const countPill = document.getElementById("countPill");
+    const albumStage = document.getElementById("albumStage");
+    const bottomCluster = document.getElementById("bottomCluster");
+    const dotsRow = document.getElementById("dotsRow");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const gameCtaBtn = document.getElementById("gameCtaBtn");
+    const zoomBar = document.getElementById("zoomBar");
+    const exitVeil = document.getElementById("exitVeil");
 
-        geometry.setAttribute('position', new THREE.BufferAttribute(activePositions, 3));
-        geometry.setAttribute('targetPosition', new THREE.BufferAttribute(activeTargets, 3));
-        geometry.setAttribute('color', new THREE.BufferAttribute(activeColors, 3));
+    // =========================================================================
+    // 1. AUDIO ENGINE + 60FPS HEARTBEAT WAVEFORM SCRUBBER (bgm.mp3 LOOP)
+    // =========================================================================
+    const bgAudio = document.getElementById("albumAudio");
+    const vinylDisc = document.getElementById("vinylDisc");
+    const waveCanvas = document.getElementById("waveCanvas");
+    const wCtx = waveCanvas.getContext("2d", { alpha: true });
+    const waveScrubber = document.getElementById("waveScrubber");
+    const scrubFill = document.getElementById("scrubFill");
+    const scrubThumb = document.getElementById("scrubThumb");
+    const timeCur = document.getElementById("timeCur");
+    const timeTotal = document.getElementById("timeTotal");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const playIcon = document.getElementById("playIcon");
+    const pauseIcon = document.getElementById("pauseIcon");
 
-        const particleSystem = new THREE.Points(geometry, particleMaterial);
-        scene.add(particleSystem);
+    const WAVE_BARS = [
+      0.24, 0.42, 0.68, 0.92, 0.56, 0.30, 0.22, 0.48, 0.80, 0.98, 0.62,
+      0.34, 0.20, 0.38, 0.64, 0.86, 0.54, 0.28, 0.18, 0.46, 0.76, 0.95,
+      0.60, 0.36, 0.24, 0.52, 0.84, 0.96, 0.66, 0.40, 0.22, 0.44, 0.72,
+      0.90, 0.58, 0.32, 0.20, 0.50, 0.82, 0.94, 0.62, 0.36, 0.48, 0.74
+    ];
 
-        // Holding Buffers
-        const preparedChaos = new Float32Array(TOTAL_PARTICLES * 3);
-        const preparedTargets = new Float32Array(TOTAL_PARTICLES * 3);
-        const preparedColors = new Float32Array(TOTAL_PARTICLES * 3);
-        
-        let preparedTexture = null;
-        let preparedWidth = 0;
-        let preparedHeight = 0;
-        let preparedSize = 2.0;
-        
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            uniforms.uPixelRatio.value = window.devicePixelRatio;
-        });
+    let waveW = 0, waveH = 0;
+    let playProgress = 0;
+    let isAudioPlaying = false;
+    let isScrubbing = false;
+    let userPausedAudio = false;
+    let isLeaving = false;
 
-        function generateChaosBuffer(targetArray) {
-            for (let i = 0; i < TOTAL_PARTICLES; i++) {
-                targetArray[i * 3] = (Math.random() - 0.5) * 4000;
-                targetArray[i * 3 + 1] = (Math.random() - 0.5) * 4000;
-                targetArray[i * 3 + 2] = (Math.random() - 0.5) * 3000 + 500;
-            }
+    function resizeWaveCanvas() {
+      const rect = waveCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      waveW = rect.width;
+      waveH = rect.height;
+      const wdpr = getOptimalDpr();
+      waveCanvas.width = Math.floor(waveW * wdpr);
+      waveCanvas.height = Math.floor(waveH * wdpr);
+      wCtx.setTransform(wdpr, 0, 0, wdpr, 0, 0);
+    }
+
+    function drawHeartbeatWaveform(now) {
+      if (!waveW || !waveH) return;
+      wCtx.clearRect(0, 0, waveW, waveH);
+
+      const count = WAVE_BARS.length;
+      const step = waveW / count;
+      const barW = Math.max(1.5, Math.min(2.3, step * 0.42));
+      const tSec = now * 0.0052;
+
+      for (let i = 0; i < count; i++) {
+        const normPos = (i + 0.5) / count;
+        const isPast = normPos <= playProgress;
+        let hFactor = WAVE_BARS[i];
+
+        if (isAudioPlaying) {
+          const nearHead = Math.exp(-Math.pow((normPos - playProgress) * 14, 2));
+          const waveRipple = 0.86 + 0.22 * Math.sin(tSec * 2.4 - i * 0.45);
+          hFactor = Math.min(1, hFactor * (isPast ? waveRipple : 0.95) + nearHead * 0.24);
         }
 
-        function prepareNextImage(index) {
-            document.body.classList.add('is-buffering');
-            isNextImageReady = false;
+        const barH = Math.max(2.5, hFactor * (waveH - 2));
+        const x = i * step + (step - barW) / 2;
+        const y = waveH - barH;
+        wCtx.fillStyle = isPast ? "rgba(255, 224, 238, 0.95)" : "rgba(255, 198, 222, 0.34)";
+        wCtx.beginPath();
+        if (wCtx.roundRect) wCtx.roundRect(x, y, barW, barH, barW / 2);
+        else wCtx.rect(x, y, barW, barH);
+        wCtx.fill();
+      }
+    }
 
-            const img = new Image();
-            img.crossOrigin = "Anonymous"; 
-            
-            img.onload = () => {
-                preparedTexture = new THREE.CanvasTexture(img);
-                preparedTexture.minFilter = THREE.LinearFilter; 
-                preparedTexture.magFilter = THREE.LinearFilter;
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
 
-                const ratio = img.width / img.height;
-                const pWidth = Math.floor(Math.sqrt(TOTAL_PARTICLES * ratio));
-                const pHeight = Math.floor(TOTAL_PARTICLES / pWidth);
-                
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = pWidth; tempCanvas.height = pHeight;
-                const tCtx = tempCanvas.getContext('2d');
-                tCtx.drawImage(img, 0, 0, pWidth, pHeight);
-                const data = tCtx.getImageData(0, 0, pWidth, pHeight).data;
+    function setVisualAudioProgress(ratio) {
+      const clamped = Math.max(0, Math.min(1, ratio));
+      playProgress = clamped;
+      const pct = (clamped * 100).toFixed(2);
+      scrubFill.style.width = `${pct}%`;
+      scrubThumb.style.left = `${pct}%`;
+      waveScrubber.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
+    }
 
-                const maxW = Math.min(window.innerWidth * 0.9, 800);
-                const maxH = Math.min(window.innerHeight * 0.8, 800);
-                
-                const scaleToFit = Math.min(maxW / img.width, maxH / img.height);
-                preparedWidth = img.width * scaleToFit;
-                preparedHeight = img.height * scaleToFit;
+    function syncAudioUI(playing) {
+      isAudioPlaying = playing;
+      vinylDisc.classList.toggle("spinning", playing);
+      playIcon.style.display = playing ? "none" : "block";
+      pauseIcon.style.display = playing ? "block" : "none";
+    }
 
-                const displayScale = preparedWidth / pWidth;
-                preparedSize = displayScale * 1.2; 
-                
-                generateChaosBuffer(preparedChaos); 
-
-                let i = 0;
-                for (let y = 0; y < pHeight; y++) {
-                    for (let x = 0; x < pWidth; x++) {
-                        if (i >= TOTAL_PARTICLES) break;
-                        const px = (y * pWidth + x) * 4;
-                        
-                        preparedTargets[i * 3] = (x * displayScale) - (preparedWidth / 2) + (displayScale / 2);
-                        preparedTargets[i * 3 + 1] = -(y * displayScale) + (preparedHeight / 2) - (displayScale / 2);
-                        preparedTargets[i * 3 + 2] = 0; 
-
-                        preparedColors[i * 3] = data[px] / 255;
-                        preparedColors[i * 3 + 1] = data[px+1] / 255;
-                        preparedColors[i * 3 + 2] = data[px+2] / 255;
-                        i++;
-                    }
-                }
-
-                for (; i < TOTAL_PARTICLES; i++) {
-                    preparedTargets[i * 3] = 9999; 
-                    preparedColors[i * 3] = 0;
-                }
-
-                isNextImageReady = true;
-                document.body.classList.remove('is-buffering');
-
-                // If intro is complete, we can assemble right away
-                if (isFirstLoad && isIntroComplete) {
-                    swapAndAssemble();
-                    isFirstLoad = false;
-                }
-            };
-            img.src = imageSources[index];
+    function fadeInAudio() {
+      try {
+        bgAudio.volume = 0.05;
+        const t0 = performance.now();
+        function ramp(now) {
+          const t = Math.min(1, (now - t0) / 1000);
+          bgAudio.volume = 0.05 + 0.75 * t;
+          if (t < 1 && !bgAudio.paused && !isLeaving) requestAnimationFrame(ramp);
         }
+        requestAnimationFrame(ramp);
+      } catch (_) {}
+    }
 
-        function swapAndAssemble() {
-            geometry.attributes.position.array.set(preparedChaos);
-            geometry.attributes.targetPosition.array.set(preparedTargets);
-            geometry.attributes.color.array.set(preparedColors);
-            geometry.attributes.position.needsUpdate = true;
-            geometry.attributes.targetPosition.needsUpdate = true;
-            geometry.attributes.color.needsUpdate = true;
-            
-            planeMat.map = preparedTexture;
-            planeMat.needsUpdate = true; 
-            planeMat.opacity = 0; 
-            imagePlane.scale.set(preparedWidth, preparedHeight, 1);
-            
-            uniforms.uSize.value = preparedSize;
-            uniforms.uAlpha.value = 1.0; 
-            
-            isNextImageReady = false; 
-
-            // Reveal UI layer smoothly
-            gsap.to(".ui-layer", { opacity: 1, duration: 1, ease: "power2.out" });
-
-            gsap.to(uniforms.uProgress, {
-                value: 1.0,
-                duration: 2.2,
-                ease: "expo.out",
-                onComplete: () => {
-                    gsap.to(planeMat, { opacity: 1.0, duration: 0.6 });
-                    gsap.to(uniforms.uAlpha, { 
-                        value: 0.0, 
-                        duration: 0.6,
-                        onComplete: () => {
-                            isAnimating = false;
-                            
-                            // Check if this was the last image. If so, change instruction text.
-                            if (currentIndex === imageSources.length - 1) {
-                                document.getElementById("instruction").innerText = "Tap to open cutest photos";
-                            }
-                            gsap.to("#instruction", { opacity: 0.9, y: 0, duration: 0.8, ease: "power2.out" });
-
-                            const nextIndex = (currentIndex + 1) % imageSources.length;
-                            prepareNextImage(nextIndex);
-                        }
-                    });
-                }
-            });
+    function fadeOutAudio() {
+      try {
+        if (bgAudio.paused) return;
+        const startVol = bgAudio.volume;
+        const t0 = performance.now();
+        function ramp(now) {
+          const t = Math.min(1, (now - t0) / 560);
+          bgAudio.volume = Math.max(0, startVol * (1 - t));
+          if (t < 1) requestAnimationFrame(ramp);
+          else bgAudio.pause();
         }
+        requestAnimationFrame(ramp);
+      } catch (_) {}
+    }
 
-        window.addEventListener('pointerup', () => {
-            if (isAnimating || !isNextImageReady || !isIntroComplete) return;
+    function removeAutoUnlock() {
+      window.removeEventListener("pointerdown", gestureAudioStart, true);
+      window.removeEventListener("touchstart", gestureAudioStart, true);
+      window.removeEventListener("keydown", gestureAudioStart, true);
+    }
 
-            // --- ADDED: Check if we are at the last image and redirect ---
-            if (currentIndex === imageSources.length - 1) {
-                // Gentle fade to black then redirect
-                gsap.to(document.body, { 
-                    opacity: 0, 
-                    duration: 1, 
-                    ease: "power2.inOut", 
-                    onComplete: () => {
-                        window.location.href = 'cute.html';
-                    }
-                });
-                return;
-            }
+    function tryStartAudio() {
+      if (userPausedAudio || isLeaving) return;
+      const p = bgAudio.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          fadeInAudio();
+          syncAudioUI(true);
+          removeAutoUnlock();
+        }).catch(() => syncAudioUI(false));
+      }
+    }
 
-            isAnimating = true;
+    function gestureAudioStart(e) {
+      if (e && e.target && e.target.closest && e.target.closest("#playPauseBtn")) return;
+      if (bgAudio.paused && !userPausedAudio && !isLeaving) tryStartAudio();
+    }
 
-            document.querySelectorAll('.progress-dot')[currentIndex].classList.remove('active');
-            currentIndex = (currentIndex + 1) % imageSources.length;
-            document.querySelectorAll('.progress-dot')[currentIndex].classList.add('active');
-            gsap.to("#instruction", { opacity: 0, y: 10, duration: 0.3 });
+    window.addEventListener("pointerdown", gestureAudioStart, { capture: true, passive: true });
+    window.addEventListener("touchstart", gestureAudioStart, { capture: true, passive: true });
+    window.addEventListener("keydown", gestureAudioStart, { capture: true, passive: true });
 
-            planeMat.opacity = 0;
-            uniforms.uAlpha.value = 1.0;
+    bgAudio.addEventListener("play", () => syncAudioUI(true));
+    bgAudio.addEventListener("pause", () => syncAudioUI(false));
+    bgAudio.addEventListener("loadedmetadata", () => {
+      timeTotal.textContent = fmtTime(bgAudio.duration);
+      resizeWaveCanvas();
+    });
+    bgAudio.addEventListener("timeupdate", () => {
+      if (isScrubbing || !bgAudio.duration) return;
+      setVisualAudioProgress(bgAudio.currentTime / bgAudio.duration);
+      timeCur.textContent = fmtTime(bgAudio.currentTime);
+      timeTotal.textContent = fmtTime(bgAudio.duration);
+    });
+    bgAudio.addEventListener("ended", () => {
+      if (isLeaving || userPausedAudio) return;
+      bgAudio.currentTime = 0;
+      bgAudio.play().catch(() => {});
+    });
 
-            gsap.to(uniforms.uProgress, {
-                value: 0.0,
-                duration: 1.2,
-                ease: "power2.in",
-                onComplete: () => {
-                    swapAndAssemble();
-                }
-            });
+    playPauseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isLeaving) return;
+      if (bgAudio.paused) { userPausedAudio = false; tryStartAudio(); }
+      else { userPausedAudio = true; bgAudio.pause(); }
+    });
+
+    function seekFromX(clientX) {
+      if (!bgAudio.duration) return;
+      const r = waveScrubber.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - r.left) / r.width));
+      setVisualAudioProgress(ratio);
+      bgAudio.currentTime = ratio * bgAudio.duration;
+      timeCur.textContent = fmtTime(bgAudio.currentTime);
+    }
+
+    waveScrubber.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (!bgAudio.duration) return;
+      isScrubbing = true;
+      waveScrubber.setPointerCapture(e.pointerId);
+      seekFromX(e.clientX);
+    });
+    waveScrubber.addEventListener("pointermove", (e) => { if (isScrubbing) seekFromX(e.clientX); });
+    function endScrub(e) {
+      if (!isScrubbing) return;
+      isScrubbing = false;
+      if (waveScrubber.hasPointerCapture(e.pointerId)) waveScrubber.releasePointerCapture(e.pointerId);
+    }
+    waveScrubber.addEventListener("pointerup", endScrub);
+    waveScrubber.addEventListener("pointercancel", endScrub);
+
+    tryStartAudio();
+
+    // =========================================================================
+    // 2. PRE-CACHED 60FPS SPRITES & MUSEUM-GRADE DOUBLE-BEZEL PHOTO BAKER
+    // =========================================================================
+    function makeTiltedHeart(angle, dim) {
+      const c = document.createElement("canvas");
+      c.width = dim; c.height = dim;
+      const g = c.getContext("2d");
+      g.translate(dim / 2, dim / 2);
+      if (angle) g.rotate(angle);
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.font = `${Math.round(dim * 0.70)}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+      g.fillText("💗", 0, dim * 0.04);
+      return c;
+    }
+
+    const hDim = isDesktop() ? 96 : 72;
+    const HEART_SPRITES = [
+      makeTiltedHeart(-0.20, hDim),
+      makeTiltedHeart( 0.00, hDim),
+      makeTiltedHeart( 0.20, hDim)
+    ];
+
+    const orbSprite = document.createElement("canvas");
+    orbSprite.width = 40; orbSprite.height = 40;
+    const oCtx = orbSprite.getContext("2d");
+    const oGrad = oCtx.createRadialGradient(20, 20, 0, 20, 20, 20);
+    oGrad.addColorStop(0, "rgba(255, 248, 252, 0.96)");
+    oGrad.addColorStop(0.35, "rgba(255, 120, 182, 0.50)");
+    oGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+    oCtx.fillStyle = oGrad;
+    oCtx.fillRect(0, 0, 40, 40);
+
+    const starSprite = document.createElement("canvas");
+    starSprite.width = 48; starSprite.height = 48;
+    const sCtx = starSprite.getContext("2d");
+    sCtx.translate(24, 24);
+    sCtx.fillStyle = "#fff8fb";
+    sCtx.beginPath();
+    sCtx.moveTo(0, -16);
+    sCtx.quadraticCurveTo(1.6, -1.6, 16, 0);
+    sCtx.quadraticCurveTo(1.6, 1.6, 0, 16);
+    sCtx.quadraticCurveTo(-1.6, 1.6, -16, 0);
+    sCtx.quadraticCurveTo(-1.6, -1.6, 0, -16);
+    sCtx.closePath();
+    sCtx.fill();
+
+    function makeAuraSprite(r, g, b) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const gc = c.getContext("2d");
+      const grad = gc.createRadialGradient(128, 128, 0, 128, 128, 128);
+      grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.45)`);
+      grad.addColorStop(0.45, "rgba(255, 77, 141, 0.16)");
+      grad.addColorStop(1, "rgba(255, 77, 141, 0)");
+      gc.fillStyle = grad;
+      gc.fillRect(0, 0, 256, 256);
+      return c;
+    }
+
+    const defaultAura = makeAuraSprite(255, 86, 148);
+
+    function traceRR(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    const bakedItems = new Array(PHOTOS.length).fill(null);
+    const resolvers = PHOTOS.map(() => {
+      let resolve;
+      const promise = new Promise((r) => { resolve = r; });
+      return { promise, resolve };
+    });
+
+    function extractAccent(img) {
+      try {
+        const p = document.createElement("canvas");
+        p.width = 16; p.height = 16;
+        const g = p.getContext("2d", { willReadFrequently: true });
+        g.drawImage(img, 0, 0, 16, 16);
+        const d = g.getImageData(0, 0, 16, 16).data;
+        let r = 0, gr = 0, b = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; gr += d[i + 1]; b += d[i + 2]; n++; }
+        return [
+          Math.min(255, Math.round((r / n) * 0.52 + 255 * 0.48)),
+          Math.min(255, Math.round((gr / n) * 0.45 + 84 * 0.55)),
+          Math.min(255, Math.round((b / n) * 0.50 + 150 * 0.50))
+        ];
+      } catch (_) {
+        return [255, 86, 148];
+      }
+    }
+
+    function bakeAlbumPhoto(img) {
+      const natW = img.naturalWidth || 800;
+      const natH = img.naturalHeight || 1000;
+      const clampedAspect = Math.max(0.58, Math.min(1.56, natW / natH));
+      const maxEdge = isDesktop() ? 940 : 640;
+
+      let cw, ch;
+      if (clampedAspect >= 1) { cw = maxEdge; ch = Math.round(maxEdge / clampedAspect); }
+      else { ch = maxEdge; cw = Math.round(maxEdge * clampedAspect); }
+
+      const pad = Math.max(9, Math.round(Math.min(cw, ch) * 0.026));
+      const outerR = Math.max(18, Math.round(Math.min(cw, ch) * 0.062));
+      const innerR = Math.max(10, outerR - pad);
+
+      const card = document.createElement("canvas");
+      card.width = cw; card.height = ch;
+      const g = card.getContext("2d");
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+
+      const bezel = g.createLinearGradient(0, 0, cw, ch);
+      bezel.addColorStop(0, "rgba(255, 245, 250, 0.98)");
+      bezel.addColorStop(0.35, "rgba(255, 198, 220, 0.90)");
+      bezel.addColorStop(0.68, "rgba(255, 108, 168, 0.78)");
+      bezel.addColorStop(1, "rgba(255, 236, 244, 0.96)");
+      traceRR(g, 0, 0, cw, ch, outerR);
+      g.fillStyle = bezel;
+      g.fill();
+
+      const matInset = Math.max(3, Math.round(pad * 0.34));
+      traceRR(g, matInset, matInset, cw - matInset * 2, ch - matInset * 2, Math.max(12, outerR - matInset));
+      g.fillStyle = "#1b0410";
+      g.fill();
+
+      const iw = cw - pad * 2;
+      const ih = ch - pad * 2;
+      g.save();
+      traceRR(g, pad, pad, iw, ih, innerR);
+      g.clip();
+      g.fillStyle = "#14030c";
+      g.fillRect(pad, pad, iw, ih);
+
+      const sc = Math.max(iw / natW, ih / natH);
+      const dw = natW * sc;
+      const dh = natH * sc;
+      const dx = pad + (iw - dw) / 2;
+      const dy = pad + (ih - dh) * (clampedAspect < 1 ? 0.24 : 0.48);
+      g.drawImage(img, dx, dy, dw, dh);
+
+      const gloss = g.createLinearGradient(pad, pad, pad + iw * 0.56, pad + ih * 0.44);
+      gloss.addColorStop(0, "rgba(255, 255, 255, 0.14)");
+      gloss.addColorStop(0.45, "rgba(255, 255, 255, 0.025)");
+      gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+      g.fillStyle = gloss;
+      g.fillRect(pad, pad, iw, ih);
+      g.restore();
+
+      traceRR(g, pad, pad, iw, ih, innerR);
+      g.strokeStyle = "rgba(255, 224, 238, 0.42)";
+      g.lineWidth = 1.5;
+      g.stroke();
+
+      const refH = Math.max(46, Math.round(ch * 0.25));
+      const refCanvas = document.createElement("canvas");
+      refCanvas.width = cw; refCanvas.height = refH;
+      const rCtx = refCanvas.getContext("2d");
+      rCtx.save();
+      rCtx.translate(0, refH);
+      rCtx.scale(1, -1);
+      rCtx.drawImage(card, 0, ch - refH, cw, refH, 0, 0, cw, refH);
+      rCtx.restore();
+
+      rCtx.globalCompositeOperation = "destination-in";
+      const mask = rCtx.createLinearGradient(0, 0, 0, refH);
+      mask.addColorStop(0, "rgba(0, 0, 0, 0.34)");
+      mask.addColorStop(0.55, "rgba(0, 0, 0, 0.10)");
+      mask.addColorStop(1, "rgba(0, 0, 0, 0)");
+      rCtx.fillStyle = mask;
+      rCtx.fillRect(0, 0, cw, refH);
+
+      const [ar, ag, ab] = extractAccent(img);
+      return {
+        card,
+        reflection: refCanvas,
+        aura: makeAuraSprite(ar, ag, ab),
+        aspect: cw / ch,
+        outerRRatio: outerR / Math.min(cw, ch)
+      };
+    }
+
+    function bakeAt(idx) {
+      if (idx >= PHOTOS.length) return;
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => {
+        const dec = typeof img.decode === "function" ? img.decode().catch(() => {}) : Promise.resolve();
+        dec.then(() => {
+          bakedItems[idx] = bakeAlbumPhoto(img);
+          resolvers[idx].resolve();
+          setTimeout(() => bakeAt(idx + 1), 28);
         });
+      };
+      img.onerror = () => {
+        resolvers[idx].resolve();
+        setTimeout(() => bakeAt(idx + 1), 28);
+      };
+      img.src = PHOTOS[idx];
+    }
+    bakeAt(0);
 
-        function animate() {
-            requestAnimationFrame(animate);
-            renderer.render(scene, camera);
-        }
+    // =========================================================================
+    // 3. STRICT 1-PHOTO-AT-A-TIME VELVET ATELIER ENGINE (CAPTION-FREE)
+    // =========================================================================
+    let W = 0, H = 0, dpr = 1;
+    let stageCX = 0, stageCY = 0, stageW = 300, stageH = 260;
 
-        // --- 6-Second Intro Sequence ---
-        const introTl = gsap.timeline({
-            onComplete: () => {
-                document.getElementById('intro-screen').style.display = 'none';
-                isIntroComplete = true;
-                
-                // If the first image finished loading while the intro played, assemble it now
-                if (isNextImageReady && isFirstLoad) {
-                    swapAndAssemble();
-                    isFirstLoad = false;
-                }
-            }
+    let farHearts = [];
+    let nearHearts = [];
+    let dustOrbs = [];
+    let switchSparks = [];
+
+    let galleryVisible = false;
+    let galleryReveal = 0;
+    let currentIndex = 0;
+    let visualIndex = 0;
+    let cardSheen = 1;
+    let lastStepAt = 0;
+
+    let pointerParX = 0, pointerParY = 0;
+    let targetParX = 0, targetParY = 0;
+
+    let zoomProgress = 0;
+    let zoomTarget = 0;
+    let zoomOnTop = false;
+
+    const seenSet = new Set([0]);
+    const dotEls = PHOTOS.map((_, i) => {
+      const d = document.createElement("div");
+      d.className = `a-dot${i === 0 ? " active seen" : ""}`;
+      d.addEventListener("click", () => jumpToExact(i));
+      dotsRow.appendChild(d);
+      return d;
+    });
+
+    function createHeart(layer, init = false) {
+      const isNear = layer === "near";
+      const minSide = Math.min(W, H);
+      const base = Math.max(16, Math.min(42, minSide * (isNear ? 0.060 : 0.042)));
+      const size = base * (0.58 + Math.random() * 0.74);
+      let x = Math.random() * W;
+      if (isNear && Math.random() < 0.7) {
+        x = Math.random() < 0.5 ? (Math.random() * W * 0.22) : (W * (0.78 + Math.random() * 0.22));
+      }
+      return {
+        x,
+        y: init ? Math.random() * (H + size * 2) - size : H + size + Math.random() * 52,
+        vy: (H * (isNear ? 0.0021 : 0.0014)) + Math.random() * (H * (isNear ? 0.0018 : 0.0015)),
+        size,
+        alpha: isNear ? (0.34 + Math.random() * 0.34) : (0.32 + Math.random() * 0.44),
+        phase: Math.random() * Math.PI * 2,
+        phaseSpeed: 0.024 + Math.random() * 0.026,
+        sway: (isNear ? 12 : 7) + Math.random() * 13,
+        spr: HEART_SPRITES[Math.floor(Math.random() * 3)]
+      };
+    }
+
+    function createDust(init = false) {
+      return {
+        x: Math.random() * W,
+        y: init ? Math.random() * H : H + 20,
+        vy: H * 0.00035 + Math.random() * H * 0.00042,
+        size: 6 + Math.random() * 11,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.02 + Math.random() * 0.022,
+        alpha: 0.16 + Math.random() * 0.30,
+        sway: 6 + Math.random() * 10
+      };
+    }
+
+    function initParticles() {
+      const farCount = W >= 768 ? 84 : 60;
+      const nearCount = W >= 768 ? 22 : 14;
+      farHearts = [];
+      nearHearts = [];
+      dustOrbs = [];
+      for (let i = 0; i < farCount; i++) farHearts.push(createHeart("far", true));
+      for (let i = 0; i < nearCount; i++) nearHearts.push(createHeart("near", true));
+      for (let i = 0; i < 22; i++) dustOrbs.push(createDust(true));
+    }
+
+    function spawnSwitchWave(dir) {
+      for (let i = 0; i < 20; i++) {
+        const spread = (Math.random() - 0.5) * stageH * 0.6;
+        switchSparks.push({
+          isHeart: i % 5 === 0,
+          isStar: i % 2 === 0 && i % 5 !== 0,
+          x: stageCX + dir * (stageW * 0.12) + (Math.random() - 0.5) * 36,
+          y: stageCY + spread,
+          vx: (2.2 + Math.random() * 4.4) * (-dir),
+          vy: (Math.random() - 0.5) * 1.6 - 0.4,
+          size: i % 5 === 0 ? (15 + Math.random() * 9) : (8 + Math.random() * 10),
+          life: 1,
+          decay: 0.018 + Math.random() * 0.014
         });
+      }
+    }
 
-        // Fade in and scale up slightly (4s)
-        introTl.fromTo('.intro-text', 
-            { opacity: 0, scale: 0.95, force3D: true }, 
-            { opacity: 1, scale: 1, duration: 4.0, ease: "power3.out", force3D: true }
-        )
-        // Fade out and scale slightly more (2s)
-        .to('.intro-text', { opacity: 0, scale: 1.05, duration: 2.0, ease: "power2.inOut", force3D: true })
-        // Fade out the entire black intro screen (1.5s overlapping)
-        .to('#intro-screen', { opacity: 0, duration: 1.5, ease: "power2.inOut" }, "-=1.5");
+    function measureStage() {
+      const r = albumStage.getBoundingClientRect();
+      stageCX = r.left + r.width / 2;
+      stageCY = r.top + r.height * 0.46;
+      stageW = Math.max(180, r.width);
+      stageH = Math.max(160, r.height);
+    }
 
-        // Start loading the first image in the background while the intro plays
-        prepareNextImage(0); 
-        animate();
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = getOptimalDpr();
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "medium";
+      measureStage();
+      resizeWaveCanvas();
+      initParticles();
+    }
 
-    </script>
+    function getCardDims(idx) {
+      const item = bakedItems[idx];
+      const aspect = item ? item.aspect : 0.68;
+      // Extra tall & lush now that there are zero captions below the stage!
+      const maxH = Math.min(stageH * 0.84, isDesktop() ? 550 : 460);
+      const maxW = Math.min(W * (isDesktop() ? 0.46 : 0.74), isDesktop() ? 600 : 390);
+      let w, h;
+      if (maxW / aspect <= maxH) { w = maxW; h = w / aspect; }
+      else { h = maxH; w = h * aspect; }
+      return { w, h };
+    }
+
+    function getZoomDims(idx) {
+      const item = bakedItems[idx];
+      const aspect = item ? item.aspect : 0.68;
+      const safeTop = Math.max(32, H * 0.05);
+      const safeBot = Math.max(66, H * 0.10);
+      const availH = Math.max(200, H - safeTop - safeBot);
+      const availW = W * 0.92;
+      let w, h;
+      if (availW / aspect <= availH) { w = availW; h = w / aspect; }
+      else { h = availH; w = h * aspect; }
+      return { w, h, cy: safeTop + availH / 2 };
+    }
+
+    function updateHUD() {
+      countPill.textContent = `${String(currentIndex + 1).padStart(2, "0")} / ${String(PHOTOS.length).padStart(2, "0")}`;
+      dotEls.forEach((d, i) => {
+        d.classList.toggle("active", i === currentIndex);
+        d.classList.toggle("seen", seenSet.has(i));
+      });
+      prevBtn.disabled = currentIndex === 0;
+
+      const isLast = currentIndex === PHOTOS.length - 1;
+      gameCtaBtn.classList.toggle("show", isLast);
+      nextBtn.style.display = isLast ? "none" : "flex";
+    }
+
+    function goToGamePage() {
+      if (isLeaving) return;
+      isLeaving = true;
+      haptic([18, 28, 36]);
+      exitVeil.classList.add("active");
+      setTimeout(() => {
+        const cur = isFinite(bgAudio.currentTime) && bgAudio.currentTime >= 0 ? bgAudio.currentTime : 0;
+        try {
+          sessionStorage.setItem("angrybird_bgm_time", cur.toFixed(2));
+          sessionStorage.setItem("angrybird_bgm_stamp", String(Date.now()));
+        } catch (_) {}
+        window.location.href = `${NEXT_PAGE}?b=${cur.toFixed(2)}`;
+      }, 740);
+    }
+
+    function stepByOne(delta) {
+      if (!galleryVisible || isLeaving) return;
+      const now = performance.now();
+      if (now - lastStepAt < 380) return;
+      const nextIdx = currentIndex + (delta > 0 ? 1 : -1);
+      if (nextIdx >= PHOTOS.length) {
+        goToGamePage();
+        return;
+      }
+      if (nextIdx < 0) return;
+
+      lastStepAt = now;
+      const dir = nextIdx > currentIndex ? 1 : -1;
+      currentIndex = nextIdx;
+      seenSet.add(currentIndex);
+      cardSheen = 0;
+      haptic(10);
+      spawnSwitchWave(dir);
+      updateHUD();
+    }
+
+    function jumpToExact(targetIdx) {
+      if (!galleryVisible || isLeaving || targetIdx === currentIndex) return;
+      if (targetIdx < 0 || targetIdx >= PHOTOS.length) return;
+      lastStepAt = performance.now();
+      const dir = targetIdx > currentIndex ? 1 : -1;
+      currentIndex = targetIdx;
+      seenSet.add(currentIndex);
+      cardSheen = 0;
+      haptic(10);
+      spawnSwitchWave(dir);
+      updateHUD();
+    }
+
+    function openZoom() {
+      if (!galleryVisible || isLeaving) return;
+      haptic(12);
+      zoomTarget = 1;
+      zoomBar.classList.add("show");
+      zoomBar.setAttribute("aria-hidden", "false");
+    }
+
+    function closeZoom() {
+      zoomTarget = 0;
+      zoomBar.classList.remove("show");
+      zoomBar.setAttribute("aria-hidden", "true");
+    }
+
+    canvas.addEventListener("click", () => {
+      if (zoomTarget > 0 || zoomProgress > 0.15) closeZoom();
+    });
+
+    let dragging = false, startX = 0, startY = 0, dx = 0, dy = 0, startTime = 0, dragOffset = 0;
+
+    albumStage.addEventListener("pointerdown", (e) => {
+      if (!galleryVisible || isLeaving || zoomTarget > 0 || zoomProgress > 0.15) return;
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      dx = 0; dy = 0; dragOffset = 0;
+      startTime = performance.now();
+      albumStage.setPointerCapture(e.pointerId);
+    });
+
+    albumStage.addEventListener("pointermove", (e) => {
+      if (isDesktop() && !dragging) {
+        targetParX = ((e.clientX / Math.max(1, W)) - 0.5) * 2;
+        targetParY = ((e.clientY / Math.max(1, H)) - 0.5) * 2;
+      }
+      if (!dragging) return;
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
+      const norm = -dx / Math.max(220, W * 0.52);
+      const damp = (currentIndex === 0 && norm < 0) ? 0.25 : 0.55;
+      dragOffset = Math.max(-0.48, Math.min(0.48, norm * damp));
+    });
+
+    function endDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      if (albumStage.hasPointerCapture(e.pointerId)) albumStage.releasePointerCapture(e.pointerId);
+
+      const elapsed = Math.max(1, performance.now() - startTime);
+      const vel = Math.abs(dx) / elapsed;
+      const moved = Math.hypot(dx, dy);
+      const tapLim = Math.max(16, W * 0.036);
+      const swipeLim = Math.max(46, W * 0.11);
+      dragOffset = 0;
+
+      if (moved < tapLim && elapsed < 440) {
+        const cDims = getCardDims(currentIndex);
+        if (Math.abs(e.clientX - stageCX) <= cDims.w * 0.52) {
+          openZoom();
+        } else if (e.clientX > stageCX + cDims.w * 0.52 && currentIndex < PHOTOS.length - 1) {
+          stepByOne(1);
+        } else if (e.clientX < stageCX - cDims.w * 0.52 && currentIndex > 0) {
+          stepByOne(-1);
+        }
+      } else if (dx < -swipeLim || (dx < -24 && vel > 0.36)) {
+        stepByOne(1);
+      } else if (dx > swipeLim || (dx > 24 && vel > 0.36)) {
+        stepByOne(-1);
+      }
+    }
+
+    albumStage.addEventListener("pointerup", endDrag);
+    albumStage.addEventListener("pointercancel", endDrag);
+
+    let wheelCooldownUntil = 0;
+    window.addEventListener("wheel", (e) => {
+      if (!galleryVisible || isLeaving || zoomTarget > 0) return;
+      const now = performance.now();
+      const mag = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(mag) < 22) return;
+      if (now < wheelCooldownUntil) return;
+      wheelCooldownUntil = now + 560;
+      stepByOne(mag > 0 ? 1 : -1);
+    }, { passive: true });
+
+    prevBtn.addEventListener("click", () => stepByOne(-1));
+    nextBtn.addEventListener("click", () => stepByOne(1));
+    gameCtaBtn.addEventListener("click", goToGamePage);
+
+    window.addEventListener("keydown", (e) => {
+      if (!galleryVisible || isLeaving) return;
+      if (e.key === "Escape" && (zoomTarget > 0 || zoomProgress > 0.1)) { closeZoom(); return; }
+      if (zoomTarget > 0) return;
+      if (e.key === "ArrowRight") stepByOne(1);
+      else if (e.key === "ArrowLeft") stepByOne(-1);
+      else if (e.key === "Enter") { e.preventDefault(); openZoom(); }
+    });
+
+    // =========================================================================
+    // 4. MASTER 60FPS SINGLE-CANVAS RENDER LOOP
+    // =========================================================================
+    let rafId = null;
+    let lastNow = performance.now();
+
+    function drawHeartsFast(list, dt, alphaScale, layerTag) {
+      for (let i = 0; i < list.length; i++) {
+        const h = list[i];
+        h.y -= h.vy * dt;
+        h.phase += h.phaseSpeed * dt;
+        const x = h.x + Math.sin(h.phase) * h.sway;
+
+        let edgeFade = 1;
+        if (h.y > H - 45) edgeFade = Math.max(0, (H + h.size - h.y) / (h.size + 45));
+        else if (h.y < 90) edgeFade = Math.max(0, (h.y + h.size) / (h.size + 90));
+
+        ctx.globalAlpha = h.alpha * edgeFade * alphaScale;
+        ctx.drawImage(h.spr, x - h.size / 2, h.y - h.size / 2, h.size, h.size);
+
+        if (h.y < -h.size) list[i] = createHeart(layerTag, false);
+      }
+    }
+
+    function drawOrbitingRimBeam(x, y, w, h, r, now, alpha) {
+      const ang = (now * 0.00145) % (Math.PI * 2);
+      const gx1 = x + w / 2 + Math.cos(ang) * (w * 0.72);
+      const gy1 = y + h / 2 + Math.sin(ang) * (h * 0.72);
+      const gx2 = x + w / 2 - Math.cos(ang) * (w * 0.72);
+      const gy2 = y + h / 2 - Math.sin(ang) * (h * 0.72);
+
+      const grad = ctx.createLinearGradient(gx1, gy1, gx2, gy2);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+      grad.addColorStop(0.24, "rgba(255, 174, 212, 0.78)");
+      grad.addColorStop(0.5, "rgba(255, 77, 141, 0.08)");
+      grad.addColorStop(0.78, "rgba(255, 224, 238, 0.48)");
+      grad.addColorStop(1, "rgba(255, 255, 255, 0.88)");
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.4;
+      traceRR(ctx, x - 1, y - 1, w + 2, h + 2, r + 1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render(now) {
+      if (document.hidden) { rafId = null; return; }
+      const dtMs = Math.min(34, Math.max(1, now - lastNow));
+      const dt = dtMs / 16.667;
+      const dtSec = dtMs / 1000;
+      lastNow = now;
+
+      const desiredIndex = currentIndex + (dragging ? dragOffset : 0);
+      const diff = desiredIndex - visualIndex;
+      if (Math.abs(diff) < 0.001) visualIndex = desiredIndex;
+      else visualIndex += diff * (1 - Math.exp(-(dragging ? 18 : 10.5) * dtSec));
+
+      if (galleryVisible && galleryReveal < 1) {
+        galleryReveal = Math.min(1, galleryReveal + dtSec * 1.45);
+      }
+      if (cardSheen < 1) {
+        cardSheen = Math.min(1, cardSheen + dtSec * 1.25);
+      }
+
+      pointerParX += (targetParX - pointerParX) * Math.min(1, 5 * dtSec);
+      pointerParY += (targetParY - pointerParY) * Math.min(1, 5 * dtSec);
+
+      const zDiff = zoomTarget - zoomProgress;
+      if (Math.abs(zDiff) < 0.002) zoomProgress = zoomTarget;
+      else zoomProgress += zDiff * (1 - Math.exp(-(zoomTarget > zoomProgress ? 10.5 : 12.5) * dtSec));
+
+      const shouldTop = zoomProgress > 0.02;
+      if (shouldTop !== zoomOnTop) {
+        zoomOnTop = shouldTop;
+        canvas.classList.toggle("zoom-top", zoomOnTop);
+      }
+
+      ctx.clearRect(0, 0, W, H);
+
+      for (let i = 0; i < dustOrbs.length; i++) {
+        const p = dustOrbs[i];
+        p.y -= p.vy * dt;
+        p.phase += p.speed * dt;
+        const x = p.x + Math.sin(p.phase * 0.7) * p.sway;
+        ctx.globalAlpha = p.alpha * (0.45 + 0.55 * Math.sin(p.phase)) * (1 - zoomProgress * 0.65);
+        ctx.drawImage(orbSprite, x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        if (p.y < -p.size) dustOrbs[i] = createDust(false);
+      }
+
+      drawHeartsFast(farHearts, dt, 1 - zoomProgress * 0.72, "far");
+
+      if (galleryReveal > 0.005) {
+        const revEase = 1 - Math.pow(1 - galleryReveal, 3);
+        const activeItem = bakedItems[currentIndex];
+        const activeDims = getCardDims(currentIndex);
+
+        const auraSpr = activeItem ? activeItem.aura : defaultAura;
+        const aW = Math.max(activeDims.w * 2.15, Math.min(W, H) * 0.72);
+        const aH = Math.max(activeDims.h * 1.65, Math.min(W, H) * 0.62);
+        ctx.globalAlpha = revEase * 0.94 * (1 - zoomProgress * 0.55);
+        ctx.drawImage(auraSpr, stageCX - aW / 2, stageCY - aH / 2, aW, aH);
+
+        ctx.save();
+        const arcSpan = Math.min(W * 0.46, activeDims.w * 1.82);
+        const arcGrad = ctx.createLinearGradient(stageCX - arcSpan, stageCY, stageCX + arcSpan, stageCY);
+        arcGrad.addColorStop(0, "rgba(255, 77, 141, 0)");
+        arcGrad.addColorStop(0.28, `rgba(255, 132, 186, ${(0.24 * revEase * (1 - zoomProgress)).toFixed(3)})`);
+        arcGrad.addColorStop(0.5, `rgba(255, 232, 244, ${(0.52 * revEase * (1 - zoomProgress)).toFixed(3)})`);
+        arcGrad.addColorStop(0.72, `rgba(255, 132, 186, ${(0.24 * revEase * (1 - zoomProgress)).toFixed(3)})`);
+        arcGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+        ctx.strokeStyle = arcGrad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(stageCX - arcSpan, stageCY + 34);
+        ctx.quadraticCurveTo(stageCX, stageCY - 20, stageCX + arcSpan, stageCY + 34);
+        ctx.stroke();
+        ctx.restore();
+
+        const floorY = stageCY + activeDims.h / 2 + 10;
+        const floorW = Math.min(W * 0.76, activeDims.w * 1.85);
+        const fGrad = ctx.createLinearGradient(stageCX - floorW / 2, floorY, stageCX + floorW / 2, floorY);
+        fGrad.addColorStop(0, "rgba(255, 130, 185, 0)");
+        fGrad.addColorStop(0.5, `rgba(255, 206, 228, ${(0.30 * revEase * (1 - zoomProgress)).toFixed(3)})`);
+        fGrad.addColorStop(1, "rgba(255, 130, 185, 0)");
+        ctx.fillStyle = fGrad;
+        ctx.fillRect(stageCX - floorW / 2, floorY, floorW, 1.2);
+
+        const order = [];
+        for (let i = 0; i < PHOTOS.length; i++) {
+          const d = i - visualIndex;
+          const abs = Math.abs(d);
+          if (abs <= 1.65) order.push({ idx: i, diff: d, abs });
+        }
+        order.sort((a, b) => b.abs - a.abs);
+
+        const spreadX = Math.min(W * (isDesktop() ? 0.27 : 0.46), Math.max(activeDims.w * 0.92, 175));
+        const breatheY = Math.sin(now * 0.0022) * 3.2;
+
+        for (let k = 0; k < order.length; k++) {
+          const { idx, diff: d, abs } = order[k];
+          if (zoomProgress > 0.01 && idx === currentIndex) continue;
+
+          const item = bakedItems[idx];
+          const dims = getCardDims(idx);
+
+          const tx = d * spreadX;
+          const arcY = Math.pow(abs, 1.55) * (isDesktop() ? 18 : 13);
+          const scale = Math.max(0.62, 1 - abs * 0.24) * (0.86 + 0.14 * revEase);
+          const alpha = Math.max(0, (1 - abs * 0.54)) * revEase * (1 - zoomProgress * 0.9);
+          const tilt = -d * 0.068;
+
+          const pxOff = abs < 0.45 ? pointerParX * 7 * (1 - abs * 2.2) : 0;
+          const pyOff = abs < 0.45 ? (pointerParY * 5 + breatheY) * (1 - abs * 2.2) : 0;
+
+          const dw = dims.w * scale;
+          const dh = dims.h * scale;
+          const cx = stageCX + tx + pxOff;
+          const cy = stageCY + arcY + pyOff + (1 - revEase) * 24;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          if (Math.abs(tilt) > 0.002) ctx.rotate(tilt);
+
+          if (item && abs < 0.65 && zoomProgress < 0.12) {
+            const refA = (1 - abs / 0.65) * revEase * (1 - zoomProgress * 8) * 0.86;
+            const refH = dh * 0.25;
+            ctx.globalAlpha = Math.max(0, refA);
+            ctx.drawImage(item.reflection, -dw / 2, dh / 2 + 8, dw, refH);
+          }
+
+          ctx.globalAlpha = Math.max(0, alpha);
+          if (item) {
+            ctx.drawImage(item.card, -dw / 2, -dh / 2, dw, dh);
+
+            if (abs < 0.25) {
+              const rPx = Math.min(dw, dh) * item.outerRRatio;
+              if (cardSheen > 0 && cardSheen < 1) {
+                ctx.save();
+                traceRR(ctx, -dw / 2, -dh / 2, dw, dh, rPx);
+                ctx.clip();
+                const sx = -dw * 0.85 + dw * 1.95 * cardSheen;
+                const shG = ctx.createLinearGradient(sx - dw * 0.28, -dh / 2, sx + dw * 0.28, dh * 0.35);
+                shG.addColorStop(0, "rgba(255, 255, 255, 0)");
+                shG.addColorStop(0.5, `rgba(255, 240, 248, ${(0.28 * Math.sin(cardSheen * Math.PI)).toFixed(3)})`);
+                shG.addColorStop(1, "rgba(255, 255, 255, 0)");
+                ctx.fillStyle = shG;
+                ctx.fillRect(-dw / 2, -dh / 2, dw, dh);
+                ctx.restore();
+              }
+              drawOrbitingRimBeam(-dw / 2, -dh / 2, dw, dh, rPx, now, (1 - abs * 4) * revEase * 0.94);
+            }
+          } else {
+            ctx.fillStyle = "rgba(44, 10, 26, 0.72)";
+            traceRR(ctx, -dw / 2, -dh / 2, dw, dh, 18);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+
+      for (let i = switchSparks.length - 1; i >= 0; i--) {
+        const s = switchSparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.vx *= Math.pow(0.95, dt);
+        s.life -= s.decay * dt;
+        if (s.life <= 0) { switchSparks.splice(i, 1); continue; }
+        const spr = s.isHeart ? HEART_SPRITES[1] : (s.isStar ? starSprite : orbSprite);
+        const sz = s.size * (0.45 + 0.55 * s.life);
+        ctx.globalAlpha = Math.sin(s.life * Math.PI) * 0.94;
+        ctx.drawImage(spr, s.x - sz / 2, s.y - sz / 2, sz, sz);
+      }
+
+      drawHeartsFast(nearHearts, dt, 1 - zoomProgress * 0.85, "near");
+
+      if (zoomProgress > 0.01) {
+        const ease = 1 - Math.pow(1 - zoomProgress, 2.3);
+        ctx.globalAlpha = 0.92 * ease;
+        ctx.fillStyle = "#0b0106";
+        ctx.fillRect(0, 0, W, H);
+
+        const item = bakedItems[currentIndex];
+        const cDims = getCardDims(currentIndex);
+        const zDims = getZoomDims(currentIndex);
+        const curW = cDims.w + (zDims.w - cDims.w) * ease;
+        const curH = cDims.h + (zDims.h - cDims.h) * ease;
+        const curCY = stageCY + (zDims.cy - stageCY) * ease;
+
+        const auraSpr = item ? item.aura : defaultAura;
+        ctx.globalAlpha = 0.88 * ease;
+        ctx.drawImage(auraSpr, W / 2 - curW * 0.85, curCY - curH * 0.78, curW * 1.7, curH * 1.56);
+
+        ctx.globalAlpha = 1;
+        if (item) {
+          ctx.drawImage(item.card, W / 2 - curW / 2, curCY - curH / 2, curW, curH);
+          const rPx = Math.min(curW, curH) * item.outerRRatio;
+          drawOrbitingRimBeam(W / 2 - curW / 2, curCY - curH / 2, curW, curH, rPx, now, ease * 0.95);
+        }
+      }
+
+      drawHeartbeatWaveform(now);
+
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(render);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      } else if (!rafId) {
+        lastNow = performance.now();
+        rafId = requestAnimationFrame(render);
+      }
+    });
+
+    resize();
+    window.addEventListener("resize", resize);
+    updateHUD();
+    rafId = requestAnimationFrame(render);
+
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    (async function bootAlbum() {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, wait(400)]);
+      }
+      await wait(160);
+
+      introKicker.animate(
+        [{ opacity: 0, transform: "translate3d(0, 8px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }],
+        { duration: 850, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+      );
+      const aIn = introHeadline.animate(
+        [{ opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.95)" }, { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }],
+        { duration: 1050, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+      );
+      await aIn.finished;
+
+      await Promise.all([wait(1200), Promise.race([resolvers[0].promise, wait(1500)])]);
+
+      introStage.classList.add("hidden");
+      measureStage();
+      resizeWaveCanvas();
+      cardSheen = 0;
+      galleryVisible = true;
+      albumHeader.classList.add("visible");
+      bottomCluster.classList.add("visible");
+      spawnSwitchWave(1);
+
+      setTimeout(() => { introStage.style.display = "none"; }, 920);
+    })();
+  </script>
 </body>
 </html>

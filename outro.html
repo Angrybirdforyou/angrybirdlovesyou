@@ -1,216 +1,578 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>For Beetroot 💖</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    
-    <style>
-        body, html {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>For Beetroot 💖</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    html {
+      font-size: clamp(11px, min(3.35vw, 1.72dvh), 16px);
+    }
 
-        body {
-            /* The Photo Background */
-            background-color: #030303; 
-            background-image: url('./24.jpg');
-            background-size: cover; 
-            background-position: center;
-            background-repeat: no-repeat;
-            
-            font-family: 'Varela Round', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-        /* --- THE BLACK CINEMATIC OVERLAY --- */
-        /* FIX: Made position 'fixed' and full screen to prevent the "divided" glitch */
-        body::before {
-            content: "";
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.85));
-            z-index: 1; /* Sits exactly on top of the photo, but below the text */
-            pointer-events: none;
-        }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000000;
+      color: #ffffff;
+      font-family: "Cinzel", Georgia, serif;
+    }
 
-        #text-container {
-            position: relative;
-            z-index: 50;
-            text-align: center;
-            width: 100%;
-            padding: 0 20px;
-        }
+    /* Clean Pure Black Cinema Backdrop (No Background Image) */
+    body {
+      background: #000000;
+    }
 
-        /* Standard Cinematic Text */
-        .cinematic-text {
-            color: rgba(255, 255, 255, 0.95);
-            font-size: 1.5rem;
-            letter-spacing: 5px;
-            text-transform: uppercase;
-            font-weight: 300;
-            opacity: 0;
-            will-change: transform, opacity;
-            text-shadow: 0 4px 10px rgba(0,0,0,0.8);
-        }
+    /* Single 60fps Canvas: Delicate Warm Fireflies + Multi-Wave Heart & Stardust Fireworks */
+    #finaleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
 
-        /* The Final "I LOVE YOU" Text (Standard Font, Pink) */
-        .final-text {
-            color: #ff6b81; /* Premium Pink */
-            font-size: 2.2rem; 
-            letter-spacing: 6px;
-            text-shadow: 0 4px 15px rgba(0,0,0,0.8), 0 0 20px rgba(255, 107, 129, 0.3);
-            display: inline-block;
-        }
+    .text-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.8rem;
+      text-align: center;
+      pointer-events: none;
+    }
 
-        /* --- LAG-FREE PREMIUM HEART EXPLOSION --- */
-        #heart-burst-container {
-            position: absolute;
-            top: 50%; left: 50%;
-            width: 1px; height: 1px;
-            z-index: 10;
-            pointer-events: none;
-            overflow: visible;
-        }
+    .line-wrap {
+      max-width: min(38rem, 90vw);
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.96);
+    }
 
-        .burst-heart {
-            position: absolute;
-            font-size: 2.5rem;
-            top: -1.25rem; left: -1.25rem;
-            opacity: 0;
-            will-change: transform, opacity;
-            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
-        }
+    /* High-Intensity Luminous White Cinema Typography */
+    .credit-text {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.3rem, 5.2vw, 2.65rem);
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      line-height: 1.48;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 0 14px rgba(255, 255, 255, 0.55),
+        0 0 34px rgba(255, 198, 222, 0.34);
+    }
 
-        /* The CSS Animation for the Premium Burst */
-        .explode {
-            animation: burstAnim 4.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
-        }
+    /* Radiant Rose-Gold Stats (51 days, 148 hours, 1,84,960 letters) */
+    .credit-text.is-stat {
+      font-size: clamp(1.85rem, 7.4vw, 3.6rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 10%, #ffe6c8 50%, #ff8cb6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(255, 126, 174, 0.65));
+    }
 
-        @keyframes burstAnim {
-            0% { 
-                transform: translate3d(0, 0, 0) scale(0) rotate(0deg); 
-                opacity: 1; 
-            }
-            30% {
-                opacity: 1;
-            }
-            100% { 
-                /* Moves outwards, downwards slightly (gravity), scales down, and spins */
-                transform: translate3d(var(--tx), calc(var(--ty) + 100px), 0) scale(var(--s)) rotate(var(--rot)); 
-                opacity: 0; 
-            }
-        }
-    </style>
+    /* Grand Luminous "I LOVE YOU" Finale */
+    .credit-text.is-final {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(2.6rem, 10.5vw, 5.4rem);
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      color: #ff7ba2;
+      text-shadow:
+        0 0 18px rgba(255, 210, 228, 0.96),
+        0 0 44px rgba(255, 77, 141, 0.88),
+        0 0 92px rgba(255, 168, 120, 0.52);
+      animation: finalHeartbeat 3s ease-in-out infinite;
+    }
+
+    @keyframes finalHeartbeat {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.035); }
+    }
+
+    .replay-btn {
+      position: fixed;
+      bottom: max(1.6rem, env(safe-area-inset-bottom) + 0.8rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 0.55rem 1.35rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 214, 226, 0.3);
+      background: rgba(16, 4, 10, 0.6);
+      color: rgba(255, 228, 236, 0.68);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .replay-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .replay-btn:hover,
+    .replay-btn:active {
+      color: #ffffff;
+      border-color: rgba(255, 180, 206, 0.75);
+    }
+  </style>
+  <link rel="stylesheet" href="sharp.css">
 </head>
 <body>
 
-    <div id="text-container">
-        <div id="main-text" class="cinematic-text"></div>
+  <audio id="contBgmAudio" src="bgm.mp3" preload="auto" loop></audio>
+
+  <canvas id="finaleCanvas"></canvas>
+
+  <main class="text-stage">
+    <div class="line-wrap" id="lineWrap">
+      <div class="credit-text" id="creditText"></div>
     </div>
+  </main>
 
-    <div id="heart-burst-container"></div>
+  <button type="button" class="replay-btn" id="replayBtn">Replay Journey ↻</button>
 
-    <script>
-        const lines = [
-            "Did you like it?",
-            "This website took",
-            "40 days and",
-            "total of",
-            "121 hours",
-            "32 minutes",
-            "the code of this website",
-            "consist of",
-            "1,12,428 letters",
-            "by angrybird ⚡"
-        ];
-
-        const textElem = document.getElementById('main-text');
-        const heartContainer = document.getElementById('heart-burst-container');
-
-        // Pre-generate hearts for the explosion so there is 0 lag when it happens
-        const totalHearts = 50; 
-        const emojis = ['💗', '💖', '💘', '🎀', '✨'];
-        
-        for(let i = 0; i < totalHearts; i++) {
-            const heart = document.createElement('div');
-            heart.classList.add('burst-heart');
-            heart.innerText = emojis[Math.floor(Math.random() * emojis.length)];
-            
-            // Calculate magical outward burst trajectories
-            const angle = Math.random() * Math.PI * 2;
-            const distance = 120 + Math.random() * 300; // Spread radius
-            const tx = Math.cos(angle) * distance;
-            const ty = Math.sin(angle) * distance;
-            
-            // Randomize final sizes and extreme rotations
-            const scale = 0.4 + Math.random() * 1.2;
-            const rotation = (Math.random() - 0.5) * 360; 
-
-            heart.style.setProperty('--tx', `${tx}px`);
-            heart.style.setProperty('--ty', `${ty}px`);
-            heart.style.setProperty('--s', scale);
-            heart.style.setProperty('--rot', `${rotation}deg`);
-            
-            heartContainer.appendChild(heart);
-        }
-
-        function triggerHeartExplosion() {
-            const hearts = document.querySelectorAll('.burst-heart');
-            hearts.forEach((heart, index) => {
-                // Stagger the explosion slightly for a dynamic 3D depth effect
-                setTimeout(() => {
-                    heart.classList.add('explode');
-                }, index * 15); 
-            });
-        }
-
-        // --- GSAP TIMELINE ---
-        const tl = gsap.timeline();
-
-        // 1. Loop through the first 10 lines (5 seconds each)
-        lines.forEach((text) => {
-            tl.call(() => { 
-                textElem.innerText = text; 
-                textElem.className = 'cinematic-text'; 
-            })
-            // Fade in & Scale up slightly (3.5 seconds)
-            .fromTo(textElem, 
-                { opacity: 0, scale: 0.95, force3D: true }, 
-                { opacity: 1, scale: 1, duration: 3.5, ease: "power3.out", force3D: true }
-            )
-            // Fade out & Scale up slightly more (1.5 seconds) -> Total 5s gap
-            .to(textElem, { 
-                opacity: 0, 
-                scale: 1.05, 
-                duration: 1.5, 
-                ease: "power2.inOut", 
-                force3D: true 
-            });
+  <script>
+    (function purgeStaleCaches() {
+      if (!("caches" in window)) return;
+      caches.keys().then((keys) => {
+        keys.forEach((k) => {
+          if (k !== "angrybird-media-v9" && k.startsWith("angrybird-")) caches.delete(k);
         });
+      }).catch(() => {});
+    })();
+    const LINES = [
+      { text: "Did you like it?", cls: "" },
+      { text: "This website took", cls: "" },
+      { text: "51 days and", cls: "is-stat" },
+      { text: "total of", cls: "" },
+      { text: "148 hours", cls: "is-stat" },
+      { text: "32 minutes", cls: "is-stat" },
+      { text: "the code of this website", cls: "" },
+      { text: "consist of", cls: "" },
+      { text: "1,84,960 letters", cls: "is-stat" },
+      { text: "by angrybird ⚡", cls: "is-stat" }
+    ];
 
-        // 2. The Final Line: "I LOVE YOU" (Normal font, Pink color) + Heart Explosion
-        tl.call(() => {
-            textElem.innerText = "I LOVE YOU";
-            textElem.className = 'cinematic-text final-text'; // Applies the pink color
-            triggerHeartExplosion(); // Fires the pre-loaded CSS hearts
-        })
-        // Simple, premium fade in that stays permanently on screen
-        .fromTo(textElem,
-            { opacity: 0, scale: 0.95, force3D: true },
-            { opacity: 1, scale: 1, duration: 4.0, ease: "power3.out", force3D: true }
+    function getOptimalDpr() {
+      const raw = window.devicePixelRatio || 1;
+      const desk = window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768;
+      return desk ? Math.max(1.5, Math.min(raw, 2)) : Math.min(raw, 2);
+    }
+
+    const canvas = document.getElementById("finaleCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+    const lineWrap = document.getElementById("lineWrap");
+    const creditText = document.getElementById("creditText");
+    const replayBtn = document.getElementById("replayBtn");
+
+    function makeEmojiSprite(emoji, dim = 96) {
+      const c = document.createElement("canvas");
+      c.width = dim; c.height = dim;
+      const g = c.getContext("2d");
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = `${Math.round(dim * 0.72)}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+      g.fillText(emoji, dim / 2, dim * 0.545);
+      return c;
+    }
+
+    const emojiSprites = ["💗", "💖", "💘", "🎀", "✨"].map((e) => makeEmojiSprite(e, 96));
+
+    function makeTiltedHeart(angle, dim = 80) {
+      const c = document.createElement("canvas");
+      c.width = dim; c.height = dim;
+      const g = c.getContext("2d");
+      g.translate(dim / 2, dim / 2);
+      if (angle) g.rotate(angle);
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = `${Math.round(dim * 0.68)}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+      g.fillText("💗", 0, dim * 0.04);
+      return c;
+    }
+    const HEART_FLOW_SPRITES = [
+      makeTiltedHeart(-0.20, 80),
+      makeTiltedHeart( 0.00, 80),
+      makeTiltedHeart( 0.20, 80)
+    ];
+
+    const fireflySprite = document.createElement("canvas");
+    fireflySprite.width = 48; fireflySprite.height = 48;
+    const fCtx = fireflySprite.getContext("2d");
+    const fGrad = fCtx.createRadialGradient(24, 24, 0, 24, 24, 24);
+    fGrad.addColorStop(0, "rgba(255, 248, 242, 0.96)");
+    fGrad.addColorStop(0.35, "rgba(255, 146, 186, 0.48)");
+    fGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+    fCtx.fillStyle = fGrad;
+    fCtx.fillRect(0, 0, 48, 48);
+
+    let W = 0, H = 0, rafId = null;
+    let fireflies = [];
+    let risingHearts = [];
+    let fireworks = [];
+    let shockRings = [];
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      const d = getOptimalDpr();
+      canvas.width = Math.floor(W * d);
+      canvas.height = Math.floor(H * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+
+    function makeRisingHeart(init = false) {
+      const base = Math.max(16, Math.min(40, Math.min(W, H) * 0.048));
+      const size = base * (0.58 + Math.random() * 0.74);
+      return {
+        x: Math.random() * W,
+        y: init ? Math.random() * (H + size * 2) - size : H + size + Math.random() * 50,
+        vy: (H * 0.0013) + Math.random() * (H * 0.0014),
+        size,
+        alpha: 0.22 + Math.random() * 0.44,
+        phase: Math.random() * Math.PI * 2,
+        sway: 7 + Math.random() * 13,
+        spr: HEART_FLOW_SPRITES[Math.floor(Math.random() * 3)]
+      };
+    }
+
+    function makeFirefly(init = false) {
+      return {
+        x: Math.random() * W,
+        y: init ? Math.random() * H : H + 20,
+        vy: 0.2 + Math.random() * 0.35,
+        size: 6 + Math.random() * 14,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.018 + Math.random() * 0.024,
+        sway: 8 + Math.random() * 14,
+        alpha: 0.18 + Math.random() * 0.36
+      };
+    }
+
+    function launchFireworkBurst(cx, cy, count = 48) {
+      shockRings.push({ x: cx, y: cy, r: 10, maxR: Math.min(W, H) * 0.5, alpha: 0.78 });
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+        const spd = 2.1 + Math.random() * 6.6;
+        const useEmoji = i % 2 === 0;
+        fireworks.push({
+          spr: useEmoji ? emojiSprites[i % emojiSprites.length] : fireflySprite,
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.6,
+          gravity: 0.048,
+          size: useEmoji ? (18 + Math.random() * 20) : (10 + Math.random() * 14),
+          rot: (Math.random() - 0.5) * 0.9,
+          vrot: (Math.random() - 0.5) * 0.08,
+          life: 1,
+          decay: 0.0062 + Math.random() * 0.0055
+        });
+      }
+    }
+
+    let lastT = performance.now();
+    function render(now) {
+      if (document.hidden) { rafId = null; return; }
+      const dt = Math.min((now - lastT) / 16.667, 2);
+      lastT = now;
+      ctx.clearRect(0, 0, W, H);
+
+      for (let i = 0; i < fireflies.length; i++) {
+        const p = fireflies[i];
+        p.y -= p.vy * dt;
+        p.phase += p.speed * dt;
+        const x = p.x + Math.sin(p.phase * 0.7) * p.sway;
+        const pulse = 0.4 + 0.6 * Math.sin(p.phase);
+        ctx.globalAlpha = p.alpha * pulse;
+        ctx.drawImage(fireflySprite, x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        if (p.y < -24) fireflies[i] = makeFirefly(false);
+      }
+
+      // Lush 2x Rising 💗 Heart Flow Throughout the Entire Ending Note & Finale
+      for (let i = 0; i < risingHearts.length; i++) {
+        const h = risingHearts[i];
+        h.y -= h.vy * dt;
+        h.phase += 0.024 * dt;
+        const x = h.x + Math.sin(h.phase) * h.sway;
+        let edgeFade = 1;
+        if (h.y > H - 45) edgeFade = Math.max(0, (H + h.size - h.y) / (h.size + 45));
+        else if (h.y < 90) edgeFade = Math.max(0, (h.y + h.size) / (h.size + 90));
+        ctx.globalAlpha = h.alpha * edgeFade;
+        ctx.drawImage(h.spr, x - h.size / 2, h.y - h.size / 2, h.size, h.size);
+        if (h.y < -h.size) risingHearts[i] = makeRisingHeart(false);
+      }
+
+      for (let i = shockRings.length - 1; i >= 0; i--) {
+        const r = shockRings[i];
+        r.r += (r.maxR - r.r) * Math.min(1, 0.075 * dt);
+        r.alpha -= 0.015 * dt;
+        if (r.alpha <= 0) { shockRings.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(255, 168, 206, ${r.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const b = fireworks[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.vy += b.gravity * dt;
+        b.vx *= Math.pow(0.982, dt);
+        b.rot += b.vrot * dt;
+        b.life -= b.decay * dt;
+        if (b.life <= 0) { fireworks.splice(i, 1); continue; }
+
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, b.life * 1.3);
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rot);
+        const s = b.size * (0.45 + 0.55 * b.life);
+        ctx.drawImage(b.spr, -s / 2, -s / 2, s, s);
+        ctx.restore();
+      }
+
+      ctx.globalAlpha = 1;
+      rafId = requestAnimationFrame(render);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      } else if (!rafId) {
+        lastT = performance.now();
+        rafId = requestAnimationFrame(render);
+      }
+    });
+
+    function initRisingHearts() {
+      risingHearts = [];
+      const hc = W >= 768 ? 60 : 42;
+      for (let i = 0; i < hc; i++) risingHearts.push(makeRisingHeart(true));
+    }
+    resize();
+    for (let i = 0; i < 24; i++) fireflies.push(makeFirefly(true));
+    initRisingHearts();
+    window.addEventListener("resize", () => { resize(); initRisingHearts(); });
+    rafId = requestAnimationFrame(render);
+
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    (async function runCredits() {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, wait(450)]);
+      }
+      await wait(350);
+
+      for (let i = 0; i < LINES.length; i++) {
+        const item = LINES[i];
+        creditText.textContent = item.text;
+        creditText.className = `credit-text ${item.cls}`;
+
+        const aIn = lineWrap.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.95)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }
+          ],
+          { duration: 1000, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
         );
+        await aIn.finished;
 
-    </script>
+        const aHold = lineWrap.animate(
+          [
+            { transform: "translate3d(0, 0, 0) scale(1)" },
+            { transform: "translate3d(0, -3px, 0) scale(1.022)" }
+          ],
+          { duration: 1850, easing: "ease-in-out", fill: "forwards" }
+        );
+        await aHold.finished;
+
+        const aOut = lineWrap.animate(
+          [
+            { opacity: 1, transform: "translate3d(0, -3px, 0) scale(1.022)" },
+            { opacity: 0, transform: "translate3d(0, -14px, 0) scale(1.04)" }
+          ],
+          { duration: 820, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
+        );
+        await aOut.finished;
+        aIn.cancel(); aHold.cancel(); aOut.cancel();
+        await wait(160);
+      }
+
+      creditText.textContent = "I LOVE YOU";
+      creditText.className = "credit-text is-final";
+      launchFireworkBurst(W * 0.5, H * 0.5, 64);
+      setTimeout(() => launchFireworkBurst(W * 0.26, H * 0.36, 38), 650);
+      setTimeout(() => launchFireworkBurst(W * 0.74, H * 0.38, 38), 1250);
+
+      lineWrap.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, 12px, 0) scale(0.92)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }
+        ],
+        { duration: 2200, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+      );
+
+      setTimeout(() => replayBtn.classList.add("visible"), 4200);
+    })();
+
+    replayBtn.addEventListener("click", () => {
+      ContinuousBGM.fadeOut();
+      setTimeout(() => { window.location.href = "index.html"; }, 480);
+    });
+
+    // =========================================================================
+    // CONTINUOUS SITE AUDIO (PART 2): bgm.mp3 LOOPING THROUGH GAME -> OUTRO
+    // =========================================================================
+    const ContinuousBGM = (function initContinuousBGM() {
+      const TARGET_VOL = 0.62;
+      const audio = document.getElementById("contBgmAudio");
+      if (!audio) return { saveForNext: () => "", fadeOut: () => {} };
+      audio.loop = true;
+
+      function readResumeTime() {
+        const params = new URLSearchParams(window.location.search);
+        const q = parseFloat(params.get("b"));
+        let saved = NaN, stamp = NaN;
+        try {
+          saved = parseFloat(sessionStorage.getItem("angrybird_bgm_time"));
+          stamp = parseFloat(sessionStorage.getItem("angrybird_bgm_stamp"));
+        } catch (_) {}
+        if (isFinite(saved) && saved >= 0) {
+          const elapsed = isFinite(stamp) ? Math.min(3.5, Math.max(0, (Date.now() - stamp) / 1000)) : 0;
+          return saved + elapsed;
+        }
+        if (isFinite(q) && q >= 0) return q;
+        return 0;
+      }
+
+      let pendingTime = readResumeTime();
+      let isFadingOut = false;
+
+      function applyStart() {
+        if (pendingTime === null) return;
+        if (isFinite(audio.duration) && audio.duration > 1) {
+          try { audio.currentTime = pendingTime % audio.duration; } catch (_) {}
+          pendingTime = null;
+        }
+      }
+
+      function fadeIn() {
+        try {
+          audio.volume = 0.05;
+          const t0 = performance.now();
+          function step(now) {
+            if (isFadingOut || audio.paused) return;
+            const p = Math.min(1, (now - t0) / 650);
+            audio.volume = 0.05 + (TARGET_VOL - 0.05) * p;
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        } catch (_) {}
+      }
+
+      function removeUnlock() {
+        window.removeEventListener("pointerdown", onGesture, true);
+        window.removeEventListener("touchstart", onGesture, true);
+        window.removeEventListener("click", onGesture, true);
+        window.removeEventListener("keydown", onGesture, true);
+      }
+
+      function tryPlay(withFade = false) {
+        if (isFadingOut) return;
+        applyStart();
+        const pr = audio.play();
+        if (pr && typeof pr.then === "function") {
+          pr.then(() => {
+            applyStart();
+            if (withFade) fadeIn();
+            else audio.volume = TARGET_VOL;
+            removeUnlock();
+          }).catch(() => {});
+        }
+      }
+
+      function onGesture() {
+        if (audio.paused && !isFadingOut) tryPlay(true);
+      }
+
+      window.addEventListener("pointerdown", onGesture, { capture: true, passive: true });
+      window.addEventListener("touchstart", onGesture, { capture: true, passive: true });
+      window.addEventListener("click", onGesture, { capture: true, passive: true });
+      window.addEventListener("keydown", onGesture, { capture: true, passive: true });
+
+      audio.addEventListener("loadedmetadata", () => {
+        applyStart();
+        if (audio.paused && !isFadingOut) tryPlay(false);
+      });
+      audio.addEventListener("canplay", () => {
+        if (audio.paused && !isFadingOut) tryPlay(false);
+      }, { once: true });
+      audio.addEventListener("ended", () => {
+        if (isFadingOut) return;
+        try { audio.currentTime = 0; } catch (_) {}
+        audio.play().catch(() => {});
+      });
+
+      function saveForNext() {
+        const cur = isFinite(audio.currentTime) && audio.currentTime >= 0 ? audio.currentTime : 0;
+        try {
+          sessionStorage.setItem("angrybird_bgm_time", cur.toFixed(2));
+          sessionStorage.setItem("angrybird_bgm_stamp", String(Date.now()));
+        } catch (_) {}
+        return cur.toFixed(2);
+      }
+
+      function fadeOut() {
+        isFadingOut = true;
+        removeUnlock();
+        try {
+          sessionStorage.removeItem("angrybird_bgm_time");
+          sessionStorage.removeItem("angrybird_bgm_stamp");
+        } catch (_) {}
+        if (audio.paused) return;
+        const startVol = audio.volume;
+        const t0 = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - t0) / 500);
+          audio.volume = Math.max(0, startVol * (1 - p));
+          if (p < 1) requestAnimationFrame(step);
+          else audio.pause();
+        }
+        requestAnimationFrame(step);
+      }
+
+      window.addEventListener("pagehide", () => {
+        if (!isFadingOut) saveForNext();
+      });
+
+      tryPlay(false);
+      return { saveForNext, fadeOut, tryPlay };
+    })();
+
+  </script>
 </body>
 </html>

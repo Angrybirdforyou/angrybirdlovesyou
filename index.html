@@ -1,597 +1,1224 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Locked with Love - The Secret Vault 💖</title>
-    <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
-    <!-- Added GSAP for the cinematic intro -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <style>
-        /* --- GLOBAL & BACKGROUND --- */
-        body, html {
-            height: 100vh;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            font-family: 'Varela Round', sans-serif;
-            background-color: #ffebee;
-            position: relative;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: manipulation; /* Prevents touch delay and zoom */
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Locked with Love — The Secret Vault 💖</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Pacifico&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rose-coral: #e83865;
+      --rose-soft: #ff7597;
+      --ink-deep: #3d1223;
+      --ink-muted: rgba(94, 34, 58, 0.74);
+    }
 
-        /* --- PREMIUM CINEMATIC INTRO --- */
-        #intro-screen {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #030303; /* Cinematic black */
-            z-index: 99999; /* Above absolutely everything */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            pointer-events: all; /* Blocks clicks to the vault underneath */
-        }
+    html {
+      font-size: clamp(11px, min(3.35vw, 1.72dvh), 16px);
+    }
 
-        .intro-text {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 1.2rem;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            font-weight: 300;
-            opacity: 0;
-            text-align: center;
-            padding: 0 20px;
-            line-height: 1.6;
-            max-width: 90%;
-            
-            /* Anti-lag GPU Acceleration properties */
-            will-change: transform, opacity;
-            backface-visibility: hidden;
-            -webkit-font-smoothing: antialiased;
-            transform: translateZ(0);
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-        /* --- THE FIXED KEYPAD BOX (FROSTED GLASS UPGRADE) --- */
-        #keypadBox {
-            position: fixed;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            
-            /* Apple-Style Glassmorphism */
-            background: rgba(255, 255, 255, 0.5); 
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            
-            padding: 50px 35px 40px 35px;
-            border-radius: 30px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
-            width: 360px; /* Perfect hybrid size for Tablet/Desktop */
-            z-index: 100;
-            transition: opacity 1.2s ease-in-out, transform 1.2s ease;
-        }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #090105;
+      color: var(--ink-deep);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: manipulation;
+    }
 
-        /* --- THE CUTE RIBBON ON VAULT 🎀 --- */
-        #keypadBox::before {
-            content: "BEETROOT's Locker 🎀";
-            position: absolute;
-            top: -20px;
-            left: 30px;
-            background: linear-gradient(135deg, #ff6b81, #d63384);
-            color: white;
-            padding: 8px 20px;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 1.1rem;
-            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
-            z-index: 110;
-        }
+    /* Warm Couture Rose-Pearl Vault Backdrop */
+    .vault-world {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(0.9rem, env(safe-area-inset-top)) 1rem max(0.9rem, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255, 168, 198, 0.62) 0%, transparent 46%),
+        radial-gradient(circle at 86% 88%, rgba(255, 198, 168, 0.52) 0%, transparent 48%),
+        radial-gradient(circle at 50% 45%, #fff9fb 0%, #fde3ed 60%, #f6c9dc 100%);
+    }
 
-        /* --- SHAKE ANIMATION FOR WRONG PIN --- */
-        .shake-animation {
-            animation: shakeBox 0.4s cubic-bezier(.36,.07,.19,.97) both;
-        }
+    /* Single Locked-60fps Canvas: 2x Rising 💗 Hearts + Smooth Polaroids + Ribbon Sparks */
+    #vaultCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
 
-        @keyframes shakeBox {
-            10%, 90% { transform: translate(calc(-50% - 6px), -50%); }
-            20%, 80% { transform: translate(calc(-50% + 8px), -50%); }
-            30%, 50%, 70% { transform: translate(calc(-50% - 15px), -50%); }
-            40%, 60% { transform: translate(calc(-50% + 15px), -50%); }
-        }
+    #vaultCanvas.on-top {
+      z-index: 40;
+    }
 
-        #pinDisplay {
-            font-size: 3rem; 
-            color: #d63384;
-            letter-spacing: 8px;
-            font-weight: bold;
-            margin: 10px 0 20px 0;
-            opacity: 0.9;
-            min-height: 3.5rem;
-            text-shadow: 0 2px 5px rgba(255,255,255,0.8);
-        }
+    /* =====================================================================
+       PREMIUM VELVET-OBSIDIAN INTRO WITH 2X RISING 💗 HEARTS & GOLD EMBERS
+       ===================================================================== */
+    #introScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background:
+        radial-gradient(circle at 22% 18%, rgba(255, 77, 141, 0.16) 0%, transparent 48%),
+        radial-gradient(circle at 78% 82%, rgba(210, 42, 108, 0.18) 0%, transparent 50%),
+        radial-gradient(circle at 50% 48%, #18040e 0%, #070104 72%, #020002 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.8rem;
+      text-align: center;
+      opacity: 1;
+      transition: opacity 1.05s cubic-bezier(0.4, 0, 0.2, 1);
+    }
 
-        .keypad-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px; 
-        }
+    #introScreen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
 
-        .keypad-grid button {
-            background-color: rgba(255, 255, 255, 0.8);
-            color: #ff6b81;
-            border: 2px solid rgba(255, 205, 210, 0.8);
-            padding: 18px 0; 
-            font-size: 1.8rem; 
-            border-radius: 18px;
-            cursor: pointer;
-            font-family: 'Varela Round', sans-serif;
-            transition: all 0.1s;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-        }
-        .keypad-grid button:hover {
-            background-color: #fff; 
-        }
-        .keypad-grid button:active {
-            background-color: #ffebee;
-            transform: scale(0.92);
-        }
-        .keypad-grid button.clear-btn {
-            background-color: #ff6b81;
-            color: white;
-            border: none;
-            font-size: 1.3rem;
-        }
-        .keypad-grid button.clear-btn:active {
-            background-color: #ef5350;
-        }
-        
-        #hint {
-            color: #ef5350;
-            font-size: 1rem;
-            margin-top: 15px;
-            font-weight: bold;
-            min-height: 1.2rem;
-        }
+    #introCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
 
-        /* --- THE BOUNCING PHOTOS (POLAROID UPGRADE) --- */
-        .bounce-photo {
-            position: absolute;
-            width: 230px; /* Tablet friendly */
-            height: auto;
-            object-fit: cover;
-            
-            /* Polaroid Look */
-            border: 12px solid white;
-            border-bottom: 45px solid white; 
-            border-radius: 5px; /* Sharp, slightly rounded corners */
-            background-color: white; /* In case of transparent images */
-            
-            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
-            z-index: 10;
-            opacity: 0.95;
-            left: 0; 
-            top: 0;
-            transition: opacity 1.2s ease-in-out; /* Smooth fading */
-            will-change: transform; /* Optimized for movement */
-        }
+    .intro-line-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: min(40rem, 90vw);
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.96);
+    }
 
-        /* --- FLOATING HEARTS --- */
-        #heartContainer {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 5;
-        }
-        
-        .floating-heart {
-            position: absolute;
-            bottom: -50px;
-            color: rgba(255, 107, 129, 0.8);
-            animation: floatHearts linear infinite forwards;
-            opacity: 0;
-            will-change: transform, opacity; /* Optimized */
-        }
+    .intro-line {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: clamp(1.18rem, 4.8vw, 2.4rem);
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      line-height: 1.55;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 0 22px rgba(255, 224, 236, 0.42);
+    }
 
-        @keyframes floatHearts {
-            0% { transform: translateY(0); opacity: 0; }
-            10% { opacity: 0.9; }
-            80% { opacity: 0.9; }
-            100% { transform: translateY(-120vh); opacity: 0; }
-        }
+    .intro-line.is-gold {
+      background: linear-gradient(135deg, #ffffff 10%, #ffe4c4 50%, #ff8cb8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 18px rgba(255, 132, 174, 0.5));
+    }
 
-        .ribbon-particle {
-            position: absolute;
-            pointer-events: none;
-            font-size: 2rem; 
-            z-index: 120;
-            animation: ribbonBurst 1s ease-out forwards; 
-        }
+    .intro-line.is-finale {
+      font-size: clamp(1.85rem, 7.8vw, 3.9rem);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: #ffffff;
+      text-shadow:
+        0 0 16px rgba(255, 204, 224, 0.95),
+        0 0 38px rgba(255, 77, 141, 0.8),
+        0 0 74px rgba(230, 169, 107, 0.44);
+    }
 
-        @keyframes ribbonBurst {
-            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
-            100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
-        }
+    .intro-hairline {
+      position: absolute;
+      bottom: max(1.4rem, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(14rem, 46vw);
+      height: 2px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      z-index: 3;
+    }
 
-        /* --- SUCCESS TRANSITION OVERLAY --- */
-        #pageOverlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #ffebee; 
-            z-index: 9999;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 1.5s ease-in-out;
-        }
-        
-        /* Utility class to hide items cleanly */
-        .fade-out {
-            opacity: 0 !important;
-            pointer-events: none;
-        }
+    .intro-hairline-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff5d98, #ffd9b0, #ffffff);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
 
-    </style>
+    /* =====================================================================
+       ULTRA-PREMIUM ZERO-LAG VAULT CARD (GPU-ONLY TRANSFORMS, NO BLUR)
+       ===================================================================== */
+    .vault-card {
+      position: relative;
+      z-index: 20;
+      width: min(21.4rem, 88vw);
+      max-height: 92dvh;
+      border-radius: 1.9rem;
+      padding: 2.35rem 1.4rem 1.4rem;
+      text-align: center;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.98) 0%, transparent 56%),
+        radial-gradient(circle at 86% 100%, rgba(255, 198, 220, 0.58) 0%, transparent 56%),
+        linear-gradient(155deg, rgba(255, 253, 254, 0.96) 0%, rgba(255, 238, 245, 0.94) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow:
+        0 1.2rem 2.8rem rgba(186, 48, 92, 0.20),
+        0 0.3rem 0.85rem rgba(90, 20, 44, 0.08);
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      contain: layout style;
+    }
+
+    .vault-card.fade-out {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(0.92);
+      pointer-events: none;
+    }
+
+    .vault-card.shake {
+      animation: vaultShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes vaultShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20%      { transform: translate3d(-0.5rem, 0, 0); }
+      45%      { transform: translate3d(0.5rem, 0, 0); }
+      70%      { transform: translate3d(-0.3rem, 0, 0); }
+    }
+
+    /* Couture Pearl-Rose Ribbon Crest */
+    .vault-ribbon {
+      position: absolute;
+      top: -1.18rem;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 0.48rem 1.32rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff4d88 0%, #d81b60 55%, #e88462 100%);
+      color: #ffffff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      box-shadow: 0 0.45rem 1.15rem rgba(216, 27, 96, 0.36);
+    }
+
+    .vault-sub {
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    /* 2-Digit PIN Capsules */
+    .pin-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+      margin-bottom: 1.05rem;
+    }
+
+    .pin-box {
+      width: 4.1rem;
+      height: 3.6rem;
+      border-radius: 1.05rem;
+      background: #fff8fa;
+      border: 1.5px solid rgba(232, 56, 101, 0.26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 1.88rem;
+      font-weight: 700;
+      color: #d9265c;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease;
+    }
+
+    .pin-box.filled {
+      border-color: #ff4d88;
+      background: #ffe9f1;
+      transform: scale(1.05);
+    }
+
+    .pin-box.ok {
+      border-color: #2fb873;
+      color: #1f9d5e;
+      background: #e4fced;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.62rem;
+    }
+
+    .key-btn {
+      height: 3.18rem;
+      border-radius: 1rem;
+      border: 1.5px solid rgba(232, 56, 101, 0.18);
+      background: #ffffff;
+      color: #d9265c;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 0.24rem 0.55rem rgba(186, 48, 92, 0.08);
+      transition: transform 0.09s ease;
+    }
+
+    .key-btn:active,
+    .key-btn.pressed {
+      transform: scale(0.91);
+      background: #ff5688;
+      color: #ffffff;
+      border-color: #ff5688;
+    }
+
+    .key-btn.spacer {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .key-btn.clear-btn {
+      background: linear-gradient(135deg, #ff5d87 0%, #e63962 100%);
+      color: #ffffff;
+      border-color: transparent;
+      font-size: 1.04rem;
+      letter-spacing: 0.06em;
+    }
+
+    .vault-hint {
+      min-height: 1.3rem;
+      margin-top: 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+    }
+
+    .vault-hint.err { color: #e02454; }
+    .vault-hint.ok  { color: #1f9d5e; }
+
+    .exit-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #050507;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.95s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .exit-veil.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+  <link rel="stylesheet" href="sharp.css">
 </head>
 <body>
 
-    <!-- Premium Intro Overlay -->
-    <div id="intro-screen">
-        <div class="intro-text" id="intro-text-content"></div>
+  <audio id="siteSongAudio" src="until.mp3" preload="auto" loop></audio>
+
+  <!-- Stage 0: Premium Velvet-Obsidian Intro With 2x Rising 💗 Hearts -->
+  <section id="introScreen" aria-label="Welcome intro">
+    <canvas id="introCanvas"></canvas>
+    <div class="intro-line-wrap" id="introLineWrap">
+      <div class="intro-line" id="introLine"></div>
     </div>
-
-    <div id="pageOverlay"></div>
-
-    <div id="keypadBox">
-        <div id="pinDisplay">--</div>
-        
-        <div class="keypad-grid">
-            <button onclick="pressNum(1)">1</button><button onclick="pressNum(2)">2</button><button onclick="pressNum(3)">3</button>
-            <button onclick="pressNum(4)">4</button><button onclick="pressNum(5)">5</button><button onclick="pressNum(6)">6</button>
-            <button onclick="pressNum(7)">7</button><button onclick="pressNum(8)">8</button><button onclick="pressNum(9)">9</button>
-            <button></button><button onclick="pressNum(0)">0</button><button class="clear-btn" onclick="clearPIN()">C</button>
-        </div>
-        
-        <div id="hint"></div>
+    <div class="intro-hairline" aria-hidden="true">
+      <div class="intro-hairline-fill" id="introHairlineFill"></div>
     </div>
-    
-    <div id="heartContainer"></div>
-    
-    <img id="photo1" class="bounce-photo" src="./us.jpg" alt="Photo">
-    <img id="photo2" class="bounce-photo" src="./us.jpg" alt="Photo">
-    <img id="photo3" class="bounce-photo" src="./us.jpg" alt="Photo">
-    <img id="photo4" class="bounce-photo" src="./us.jpg" alt="Photo">
+  </section>
 
-    <script>
-        // --- ORIGINAL VAULT LOGIC ---
-        let currentPIN = "";
-        const CORRECT_PIN = "18"; // <-- CHANGE THIS
-        const display = document.getElementById('pinDisplay');
-        const hint = document.getElementById('hint');
-        const keypadBox = document.getElementById('keypadBox');
-        
-        let isSpinning = false;
-        let currentRotation = 0;
-        let isUnlocked = false; // Tracks if we are in the success transition
+  <!-- Stage 1: Couture Vault Locker -->
+  <div class="vault-world">
+    <canvas id="vaultCanvas"></canvas>
 
-        function pressNum(num) {
-            if (currentPIN.length < 2 && !isUnlocked) {
-                currentPIN += num;
-                updateDisplay();
-                hint.innerText = "";
-                if (currentPIN.length === 2) {
-                    checkPIN();
-                }
+    <main class="vault-card" id="vaultCard">
+      <div class="vault-ribbon">BEETROOT's Locker 🎀</div>
+      <div class="vault-sub">Enter the secret 2-digit passcode</div>
+
+      <div class="pin-row" aria-live="polite">
+        <div class="pin-box" id="pinSlot0">–</div>
+        <div class="pin-box" id="pinSlot1">–</div>
+      </div>
+
+      <div class="keypad-grid" id="keypadGrid">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn spacer" tabindex="-1" aria-hidden="true"></button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn clear-btn" data-key="clear">C</button>
+      </div>
+
+      <div class="vault-hint" id="vaultHint">Tap or type passcode 💖</div>
+    </main>
+  </div>
+
+  <div class="exit-veil" id="exitVeil"></div>
+
+  <script>
+    const CORRECT_PIN = "18";
+    const NEXT_PAGE = "surprise.html";
+    const CACHE_NAME = "angrybird-media-v9";
+
+    const HAPTICS_OK = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+    function haptic(pat) {
+      if (!HAPTICS_OK) return;
+      try { navigator.vibrate(pat); } catch (_) {}
+    }
+
+    function getCanvasDpr() {
+      const raw = window.devicePixelRatio || 1;
+      const desk = window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768;
+      // Keep DPR crisp yet lean so rotated sprites & 2x hearts stay locked at 60fps everywhere
+      return desk ? Math.max(1.5, Math.min(raw, 2)) : Math.min(raw, 1.75);
+    }
+
+    // =========================================================================
+    // 1. MEDIA-ONLY CACHE PRELOADER (WIPES STALE v1-v3 CACHES, CACHES IMAGES + bgm.mp3)
+    // =========================================================================
+    const PRELOAD_MEDIA = [
+      "us.jpg",
+      "REPLACE_WITH_LEFT_HEART_LINK.png", "REPLACE_WITH_RIGHT_HEART_LINK.png", "REPLACE_WITH_WHOLE_HEART_LINK.png",
+      "until.mp3", "bgm.mp3",
+      "1.jpg", "3.jpg", "4.jpg", "6.jpg", "8.jpg",
+      "11.jpg", "12.jpg", "13.jpg", "14.jpg", "15.jpg",
+      "16.jpg", "17.jpg", "18.jpg", "19.jpg", "20.jpg", "21.jpg",
+      "22.jpg", "23.jpg", "24.jpg", "25.jpg", "26.jpg",
+      "27.jpg", "28.jpg", "29.jpg",
+      "bird-red.jpg", "beetroot.jpg"
+    ];
+
+    const introHairlineFill = document.getElementById("introHairlineFill");
+
+    (async function preloadSiteMedia() {
+      const isHttp = location.protocol === "http:" || location.protocol === "https:";
+      let cacheHandle = null;
+
+      if (isHttp && "caches" in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(
+            keys.filter((k) => k !== CACHE_NAME && k.startsWith("angrybird-")).map((k) => caches.delete(k))
+          );
+          cacheHandle = await caches.open(CACHE_NAME);
+        } catch (_) {}
+      }
+
+      if (isHttp && "serviceWorker" in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.register("./sw.js?v=9", { scope: "./" });
+          if (reg && typeof reg.update === "function") reg.update().catch(() => {});
+        } catch (_) {}
+      }
+
+      let done = 0, cursor = 0, active = 0;
+
+      function updateBar() {
+        const pct = Math.min(100, Math.round((done / PRELOAD_MEDIA.length) * 100));
+        if (introHairlineFill) introHairlineFill.style.width = pct + "%";
+      }
+
+      async function fetchOne(url) {
+        if (!isHttp) return;
+        try {
+          const abs = new URL(url, location.href).href;
+          if (cacheHandle) {
+            const hit = await cacheHandle.match(abs);
+            if (hit) return;
+          }
+          const resp = await fetch(abs, { cache: "default", credentials: "same-origin" });
+          if (resp.ok) {
+            const blob = await resp.blob();
+            if (cacheHandle) {
+              const ct = resp.headers.get("Content-Type") || (url.endsWith(".mp3") ? "audio/mpeg" : "image/jpeg");
+              await cacheHandle.put(abs, new Response(blob, {
+                status: 200,
+                headers: { "Content-Type": ct, "Content-Length": String(blob.size), "Accept-Ranges": "bytes" }
+              }));
             }
+          }
+        } catch (_) {}
+      }
+
+      function pump() {
+        while (active < 2 && cursor < PRELOAD_MEDIA.length) {
+          const file = PRELOAD_MEDIA[cursor++];
+          active++;
+          fetchOne(file).finally(() => {
+            done++;
+            active--;
+            updateBar();
+            setTimeout(pump, 28);
+          });
         }
+      }
+      pump();
+    })();
 
-        function clearPIN() {
-            if (isUnlocked) return;
-            currentPIN = "";
-            updateDisplay();
-            hint.innerText = "";
+    // =========================================================================
+    // 2. PRE-BAKED ZERO-ROTATION HEART SPRITES (3 ANGLES -> 2X HEART FLOW AT 0.3MS/FRAME!)
+    // =========================================================================
+    function makeTiltedEmojiSprite(emoji, angleRad, dim = 72) {
+      const c = document.createElement("canvas");
+      c.width = dim; c.height = dim;
+      const g = c.getContext("2d");
+      g.translate(dim / 2, dim / 2);
+      if (angleRad) g.rotate(angleRad);
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.font = `${Math.round(dim * 0.68)}px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif`;
+      g.fillText(emoji, 0, dim * 0.04);
+      return c;
+    }
+
+    const HEART_SPRITES = [
+      makeTiltedEmojiSprite("💗", -0.18, 72),
+      makeTiltedEmojiSprite("💗",  0.00, 72),
+      makeTiltedEmojiSprite("💗",  0.18, 72)
+    ];
+    const RIBBON_SPRITE = makeTiltedEmojiSprite("🎀", 0, 64);
+    const SPARK_HEART_SPRITE = makeTiltedEmojiSprite("💖", 0, 72);
+
+    const emberSprite = document.createElement("canvas");
+    emberSprite.width = 40; emberSprite.height = 40;
+    const eCtx = emberSprite.getContext("2d");
+    const eGrad = eCtx.createRadialGradient(20, 20, 0, 20, 20, 20);
+    eGrad.addColorStop(0, "rgba(255, 246, 240, 0.96)");
+    eGrad.addColorStop(0.35, "rgba(255, 134, 176, 0.48)");
+    eGrad.addColorStop(1, "rgba(255, 77, 141, 0)");
+    eCtx.fillStyle = eGrad;
+    eCtx.fillRect(0, 0, 40, 40);
+
+    // =========================================================================
+    // 3. INTRO CANVAS: 2X RISING 💗 HEARTS + GOLD-ROSE EMBERS
+    // =========================================================================
+    const introScreen = document.getElementById("introScreen");
+    const introCanvas = document.getElementById("introCanvas");
+    const iCtx = introCanvas.getContext("2d", { alpha: true });
+    const introLineWrap = document.getElementById("introLineWrap");
+    const introLine = document.getElementById("introLine");
+
+    const INTRO_LINES = [
+      { text: "Welcome", cls: "" },
+      { text: "This page is exclusively coded from the root to the top", cls: "" },
+      { text: "Just for Beetroot 🎀", cls: "is-gold" },
+      { text: "Made with love", cls: "" },
+      { text: "By ANGRYBIRD ⚡", cls: "is-gold" },
+      { text: "I LOVE YOU 3000", cls: "is-finale" }
+    ];
+
+    let iW = 0, iH = 0, introRunning = true, introRaf = null;
+    let introHearts = [];
+    let introEmbers = [];
+
+    function makeRisingHeart(w, h, init, alphaMax) {
+      const base = Math.max(16, Math.min(38, Math.min(w, h) * 0.048));
+      const size = base * (0.58 + Math.random() * 0.72);
+      return {
+        x: Math.random() * w,
+        y: init ? Math.random() * (h + size * 2) - size : h + size + Math.random() * 48,
+        vy: (h * 0.00135) + Math.random() * (h * 0.00145),
+        size,
+        alpha: 0.24 + Math.random() * alphaMax,
+        phase: Math.random() * Math.PI * 2,
+        sway: 6 + Math.random() * 12,
+        spr: HEART_SPRITES[Math.floor(Math.random() * 3)]
+      };
+    }
+
+    function makeIntroEmber(init = false) {
+      return {
+        x: Math.random() * iW,
+        y: init ? Math.random() * iH : iH + 18,
+        vy: 0.25 + Math.random() * 0.4,
+        size: 6 + Math.random() * 13,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.02 + Math.random() * 0.02,
+        alpha: 0.16 + Math.random() * 0.34,
+        sway: 6 + Math.random() * 10
+      };
+    }
+
+    function resizeIntro() {
+      iW = window.innerWidth;
+      iH = window.innerHeight;
+      const d = getCanvasDpr();
+      introCanvas.width = Math.floor(iW * d);
+      introCanvas.height = Math.floor(iH * d);
+      iCtx.setTransform(d, 0, 0, d, 0, 0);
+      introHearts = [];
+      const hc = iW >= 768 ? 64 : 44;
+      for (let i = 0; i < hc; i++) introHearts.push(makeRisingHeart(iW, iH, true, 0.48));
+      introEmbers = [];
+      for (let i = 0; i < 20; i++) introEmbers.push(makeIntroEmber(true));
+    }
+
+    resizeIntro();
+    let lastIntroT = performance.now();
+    function renderIntro(now) {
+      if (!introRunning || document.hidden) { introRaf = null; return; }
+      const dt = Math.min((now - lastIntroT) / 16.667, 2);
+      lastIntroT = now;
+      iCtx.clearRect(0, 0, iW, iH);
+
+      for (let i = 0; i < introEmbers.length; i++) {
+        const p = introEmbers[i];
+        p.y -= p.vy * dt;
+        p.phase += p.speed * dt;
+        const x = p.x + Math.sin(p.phase * 0.7) * p.sway;
+        iCtx.globalAlpha = p.alpha * (0.45 + 0.55 * Math.sin(p.phase));
+        iCtx.drawImage(emberSprite, x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+        if (p.y < -p.size) introEmbers[i] = makeIntroEmber(false);
+      }
+
+      // Fast save-free 2x rising 💗 hearts
+      for (let i = 0; i < introHearts.length; i++) {
+        const h = introHearts[i];
+        h.y -= h.vy * dt;
+        h.phase += 0.024 * dt;
+        const x = h.x + Math.sin(h.phase) * h.sway;
+        let fade = 1;
+        if (h.y > iH - 40) fade = Math.max(0, (iH + h.size - h.y) / (h.size + 40));
+        else if (h.y < 85) fade = Math.max(0, (h.y + h.size) / (h.size + 85));
+        iCtx.globalAlpha = h.alpha * fade;
+        iCtx.drawImage(h.spr, x - h.size / 2, h.y - h.size / 2, h.size, h.size);
+        if (h.y < -h.size) introHearts[i] = makeRisingHeart(iW, iH, false, 0.48);
+      }
+      iCtx.globalAlpha = 1;
+      introRaf = requestAnimationFrame(renderIntro);
+    }
+    introRaf = requestAnimationFrame(renderIntro);
+
+    // =========================================================================
+    // 4. ZERO-LAG VAULT CANVAS: 2X RISING 💗 HEARTS + SMOOTH SPINNING POLAROIDS
+    //    (Triggers Smooth Spin Immediately on ANY Digit Press — Zero Lag!)
+    // =========================================================================
+    const vaultCanvas = document.getElementById("vaultCanvas");
+    const ctx = vaultCanvas.getContext("2d", { alpha: true });
+    const vaultCard = document.getElementById("vaultCard");
+    const pinSlot0 = document.getElementById("pinSlot0");
+    const pinSlot1 = document.getElementById("pinSlot1");
+    const keypadGrid = document.getElementById("keypadGrid");
+    const vaultHint = document.getElementById("vaultHint");
+    const exitVeil = document.getElementById("exitVeil");
+
+    // Pre-bake Polaroid at compact crisp dimensions (188x230 -> 4x faster GPU rotation!)
+    let polaroidBitmap = null;
+    function bakePolaroid(img) {
+      const cw = 188, ch = 230, pad = 10, chin = 35;
+      const c = document.createElement("canvas");
+      c.width = cw; c.height = ch;
+      const g = c.getContext("2d");
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high"; // High quality ONLY during 1-time bake!
+
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.roundRect(0, 0, cw, ch, 10);
+      g.fill();
+      g.strokeStyle = "rgba(232, 56, 101, 0.22)";
+      g.lineWidth = 1.5;
+      g.stroke();
+
+      const iw = cw - pad * 2;
+      const ih = ch - pad - chin;
+      g.save();
+      g.beginPath();
+      g.roundRect(pad, pad, iw, ih, 6);
+      g.clip();
+      const sc = Math.max(iw / img.naturalWidth, ih / img.naturalHeight);
+      const dw = img.naturalWidth * sc;
+      const dh = img.naturalHeight * sc;
+      g.drawImage(img, pad + (iw - dw) / 2, pad + (ih - dh) * 0.35, dw, dh);
+      g.restore();
+
+      g.fillStyle = "rgba(217, 38, 92, 0.78)";
+      g.font = "italic 600 12px 'Playfair Display', Georgia, serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText("us 🎀", cw / 2, ch - chin / 2 + 1);
+
+      polaroidBitmap = c;
+    }
+
+    const usImg = new Image();
+    usImg.decoding = "async";
+    usImg.onload = () => bakePolaroid(usImg);
+    usImg.src = "./us.jpg";
+
+    let W = 0, H = 0, dpr = 1;
+    let vaultActive = false;
+    let vaultRaf = null;
+    let isUnlocked = false;
+    let isSpinActive = false;  // Smoothly turns on the moment ANY digit is entered!
+    let currentSpinSpeed = 0;  // Smoothly eases in (zero sudden spike)
+    let polaroidFade = 1;
+
+    let bouncers = [];
+    let hearts = [];
+    let burstParticles = [];
+    let shockRings = [];
+    let cardRect = { left: 0, right: 0, top: 0, bottom: 0 };
+
+    function measureCard() {
+      const r = vaultCard.getBoundingClientRect();
+      cardRect = { left: r.left - 4, right: r.right + 4, top: r.top - 16, bottom: r.bottom + 4 };
+    }
+
+    function getPolaroidDisplaySize() {
+      const minSide = Math.min(W, H);
+      const w = Math.max(76, Math.min(165, minSide * (W < 640 ? 0.22 : 0.20)));
+      return { w, h: w * (230 / 188) };
+    }
+
+    function initVaultPhysics() {
+      const { w, h } = getPolaroidDisplaySize();
+      const m = 16;
+      const spd = Math.max(1.5, Math.min(2.8, Math.min(W, H) * 0.0032));
+      bouncers = [
+        { x: m,         y: m,         vx:  spd * 0.96, vy:  spd * 0.88, w, h, rot: -0.08, dir:  1 },
+        { x: W - w - m, y: m,         vx: -spd * 1.04, vy:  spd * 0.82, w, h, rot:  0.07, dir: -1 },
+        { x: m,         y: H - h - m, vx:  spd * 0.86, vy: -spd * 0.96, w, h, rot:  0.06, dir: -1 },
+        { x: W - w - m, y: H - h - m, vx: -spd * 0.94, vy: -spd * 1.06, w, h, rot: -0.06, dir:  1 }
+      ];
+
+      // 2x Continuous Rising 💗 Heart Flow (Zero-Lag Pre-Baked Sprites)
+      const hCount = W >= 768 ? 60 : 42;
+      hearts = [];
+      for (let i = 0; i < hCount; i++) hearts.push(makeRisingHeart(W, H, true, 0.48));
+    }
+
+    let lastBurstAt = 0;
+    function spawnBounceEffect(x, y) {
+      if (isUnlocked) return;
+      const now = performance.now();
+      if (now - lastBurstAt < 80) return;
+      lastBurstAt = now;
+
+      if (shockRings.length < 4) {
+        shockRings.push({ x, y, r: 6, maxR: 46, alpha: 0.52, color: "rgba(232, 56, 101, " });
+      }
+      if (burstParticles.length < 28) {
+        for (let i = 0; i < 4; i++) {
+          const ang = (Math.PI * 2 * i) / 4 + Math.random() * 0.5;
+          const spd = 1.6 + Math.random() * 2.4;
+          burstParticles.push({
+            spr: i % 2 === 0 ? RIBBON_SPRITE : emberSprite,
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            gravity: 0.028,
+            size: i % 2 === 0 ? 18 : 12,
+            life: 1,
+            decay: 0.026
+          });
         }
+      }
+    }
 
-        function updateDisplay() {
-            display.innerText = (currentPIN === "") ? "--" : currentPIN;
-        }
-
-        function checkPIN() {
-            if (currentPIN === CORRECT_PIN) {
-                // --- SUCCESS SEQUENCE ---
-                isUnlocked = true;
-                hint.style.color = "#4CAF50";
-                hint.innerText = "Unlocked! 💖";
-                
-                // 1. Fade away the keypad and the 4 photos
-                keypadBox.classList.add('fade-out');
-                photos.forEach(photo => photo.elem.classList.add('fade-out'));
-
-                // 2. Overdrive the Hearts! (Clear slow interval, start fast one)
-                clearInterval(heartInterval);
-                heartInterval = setInterval(createHeart, 30); // Explosion of hearts every 30ms
-
-                // 3. Fade to loading screen and jump to surprise page
-                setTimeout(() => {
-                    document.getElementById('pageOverlay').style.opacity = '1';
-                }, 2500); // Wait 2.5 seconds enjoying the massive heart explosion
-
-                setTimeout(() => {
-                    window.location.href = "surprise.html";
-                }, 4000); // Transition complete!
-
-            } else {
-                // --- WRONG PIN SEQUENCE ---
-                hint.style.color = "#ef5350";
-                hint.innerText = "Wrong! ❌";
-                
-                // Shake Animation
-                keypadBox.classList.add('shake-animation');
-                setTimeout(() => { keypadBox.classList.remove('shake-animation'); }, 400);
-
-                // Start Spinning the photos
-                isSpinning = true;
-
-                // Haptic Feedback Vibration (Only works on mobile/tablet devices)
-                if (navigator.vibrate) {
-                    navigator.vibrate([100, 50, 100, 50, 200]); // Angry triple-buzz
-                }
-
-                setTimeout(clearPIN, 1000);
-            }
-        }
-
-        // Keyboard typing support
-        document.addEventListener('keydown', function(event) {
-            if (isUnlocked) return;
-            const key = event.key;
-            if (key >= '0' && key <= '9') {
-                pressNum(parseInt(key));
-            } else if (key === 'Backspace' || key === 'Delete' || key.toLowerCase() === 'c') {
-                clearPIN();
-            }
+    function launchUnlockCelebration() {
+      vaultCanvas.classList.add("on-top");
+      const cx = W / 2, cy = H / 2;
+      shockRings.push(
+        { x: cx, y: cy, r: 14, maxR: Math.max(W, H) * 0.68, alpha: 0.85, color: "rgba(232, 56, 101, " },
+        { x: cx, y: cy, r: 6,  maxR: Math.max(W, H) * 0.46, alpha: 0.72, color: "rgba(230, 169, 107, " }
+      );
+      // Clean 34-particle nova (fast & silky smooth on every device!)
+      for (let i = 0; i < 34; i++) {
+        const ang = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.2;
+        const spd = 2.4 + Math.random() * 6.4;
+        const pick = i % 3 === 0 ? HEART_SPRITES[1] : (i % 3 === 1 ? SPARK_HEART_SPRITE : RIBBON_SPRITE);
+        burstParticles.push({
+          spr: pick,
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.8,
+          gravity: 0.05,
+          size: 20 + Math.random() * 18,
+          life: 1,
+          decay: 0.0085 + Math.random() * 0.004
         });
+      }
+    }
 
-        // --- Ribbon Burst Logic ---
-        function createRibbonBurst(x, y) {
-            if (isUnlocked) return; // Stop bursts when fading out
-            for (let i = 0; i < 7; i++) {
-                const ribbon = document.createElement('div');
-                ribbon.innerText = '🎀';
-                ribbon.classList.add('ribbon-particle');
-                ribbon.style.left = x + 'px';
-                ribbon.style.top = y + 'px';
-                
-                const angle = Math.random() * Math.PI * 2;
-                const distance = 60 + Math.random() * 80; 
-                const tx = Math.cos(angle) * distance + 'px';
-                const ty = Math.sin(angle) * distance + 'px';
-                
-                ribbon.style.setProperty('--tx', `calc(-50% + ${tx})`);
-                ribbon.style.setProperty('--ty', `calc(-50% + ${ty})`);
-                
-                document.body.appendChild(ribbon);
-                setTimeout(() => ribbon.remove(), 1000);
+    function resizeVault() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = getCanvasDpr();
+      vaultCanvas.width = Math.floor(W * dpr);
+      vaultCanvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Fast hardware bilinear on live animation canvas = 5x smoother rotations!
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "low";
+      measureCard();
+      const { w, h } = getPolaroidDisplaySize();
+      bouncers.forEach((p) => {
+        p.w = w; p.h = h;
+        p.x = Math.max(0, Math.min(W - w, p.x));
+        p.y = Math.max(0, Math.min(H - h, p.y));
+      });
+    }
+
+    function overlap(a, b) {
+      return !(b.left > a.right || b.right < a.left || b.top > a.bottom || b.bottom < a.top);
+    }
+
+    let lastVaultT = performance.now();
+    function renderVault(now) {
+      if (!vaultActive || document.hidden) { vaultRaf = null; return; }
+      const dt = Math.min((now - lastVaultT) / 16.667, 2);
+      lastVaultT = now;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. 2x Rising 💗 Hearts (Zero save/restore/rotate per heart = ultra-fast!)
+      const heartSpeedBoost = isUnlocked ? 2.4 : 1;
+      for (let i = 0; i < hearts.length; i++) {
+        const h = hearts[i];
+        h.y -= h.vy * dt * heartSpeedBoost;
+        h.phase += 0.025 * dt;
+        const x = h.x + Math.sin(h.phase) * h.sway;
+        let fade = 1;
+        if (h.y > H - 40) fade = Math.max(0, (H + h.size - h.y) / (h.size + 40));
+        else if (h.y < 80) fade = Math.max(0, (h.y + h.size) / (h.size + 80));
+
+        ctx.globalAlpha = h.alpha * fade;
+        ctx.drawImage(h.spr, x - h.size / 2, h.y - h.size / 2, h.size, h.size);
+
+        if (h.y < -h.size) hearts[i] = makeRisingHeart(W, H, false, 0.48);
+      }
+
+      // 2. Smooth Bouncing & Gently Spinning Polaroids
+      if (isUnlocked) polaroidFade = Math.max(0, polaroidFade - 0.03 * dt);
+      const targetSpin = isSpinActive ? 0.042 : 0;
+      currentSpinSpeed += (targetSpin - currentSpinSpeed) * Math.min(1, 0.08 * dt);
+
+      if (polaroidFade > 0.01) {
+        for (let i = 0; i < bouncers.length; i++) {
+          const p = bouncers[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (currentSpinSpeed > 0.0005) p.rot += currentSpinSpeed * p.dir * dt;
+
+          if (p.x <= 0) { p.x = 0; p.vx = Math.abs(p.vx); spawnBounceEffect(8, p.y + p.h / 2); }
+          else if (p.x + p.w >= W) { p.x = W - p.w; p.vx = -Math.abs(p.vx); spawnBounceEffect(W - 8, p.y + p.h / 2); }
+          if (p.y <= 0) { p.y = 0; p.vy = Math.abs(p.vy); spawnBounceEffect(p.x + p.w / 2, 8); }
+          else if (p.y + p.h >= H) { p.y = H - p.h; p.vy = -Math.abs(p.vy); spawnBounceEffect(p.x + p.w / 2, H - 8); }
+
+          if (W > 420 || H > 620) {
+            const pr = { left: p.x, right: p.x + p.w, top: p.y, bottom: p.y + p.h };
+            if (overlap(pr, cardRect)) {
+              const lO = cardRect.right - pr.left;
+              const rO = pr.right - cardRect.left;
+              const tO = cardRect.bottom - pr.top;
+              const bO = pr.bottom - cardRect.top;
+              const mO = Math.min(lO, rO, tO, bO);
+              if (mO === lO) { p.x = cardRect.right; p.vx = Math.abs(p.vx); spawnBounceEffect(cardRect.right, p.y + p.h / 2); }
+              else if (mO === rO) { p.x = cardRect.left - p.w; p.vx = -Math.abs(p.vx); spawnBounceEffect(cardRect.left, p.y + p.h / 2); }
+              else if (mO === tO) { p.y = cardRect.bottom; p.vy = Math.abs(p.vy); spawnBounceEffect(p.x + p.w / 2, cardRect.bottom); }
+              else { p.y = cardRect.top - p.h; p.vy = -Math.abs(p.vy); spawnBounceEffect(p.x + p.w / 2, cardRect.top); }
             }
+          }
         }
 
-        // --- Bouncing Photos Logic ---
-        const photos = [
-            { id: 1, x: 0, y: 0, vx: 3.0, vy: 2.8, w: 0, h: 0, elem: document.getElementById('photo1') },   
-            { id: 2, x: 0, y: 0, vx: -3.3, vy: 2.5, w: 0, h: 0, elem: document.getElementById('photo2') },  
-            { id: 3, x: 0, y: 0, vx: 2.7, vy: -3.0, w: 0, h: 0, elem: document.getElementById('photo3') },  
-            { id: 4, x: 0, y: 0, vx: -3.1, vy: -3.4, w: 0, h: 0, elem: document.getElementById('photo4') }  
-        ];
-
-        function handleScreenCollision(photo, screenBounds) {
-            let collided = false;
-            let impactX = photo.x + (photo.w / 2);
-            let impactY = photo.y + (photo.h / 2);
-
-            if (photo.x <= 0) { photo.x = 0; photo.vx *= -1; collided = true; impactX = 0; } 
-            else if (photo.x >= screenBounds.w - photo.w) { photo.x = screenBounds.w - photo.w; photo.vx *= -1; collided = true; impactX = screenBounds.w; }
-            
-            if (photo.y <= 0) { photo.y = 0; photo.vy *= -1; collided = true; impactY = 0; } 
-            else if (photo.y >= screenBounds.h - photo.h) { photo.y = screenBounds.h - photo.h; photo.vy *= -1; collided = true; impactY = screenBounds.h; }
-
-            if (collided) createRibbonBurst(impactX, impactY);
+        for (let i = 0; i < bouncers.length; i++) {
+          for (let j = i + 1; j < bouncers.length; j++) {
+            const a = bouncers[i], b = bouncers[j];
+            const ra = { left: a.x, right: a.x + a.w, top: a.y, bottom: a.y + a.h };
+            const rb = { left: b.x, right: b.x + b.w, top: b.y, bottom: b.y + b.h };
+            if (overlap(ra, rb)) {
+              const tvx = a.vx, tvy = a.vy;
+              a.vx = b.vx; a.vy = b.vy;
+              b.vx = tvx; b.vy = tvy;
+              const dx = (a.x + a.w / 2) - (b.x + b.w / 2);
+              const dy = (a.y + a.h / 2) - (b.y + b.h / 2);
+              const ox = (a.w / 2 + b.w / 2) - Math.abs(dx);
+              const oy = (a.h / 2 + b.h / 2) - Math.abs(dy);
+              if (ox < oy) { const s = dx >= 0 ? ox / 2 : -ox / 2; a.x += s; b.x -= s; }
+              else { const s = dy >= 0 ? oy / 2 : -oy / 2; a.y += s; b.y -= s; }
+              spawnBounceEffect((a.x + a.w / 2 + b.x + b.w / 2) / 2, (a.y + a.h / 2 + b.y + b.h / 2) / 2);
+            }
+          }
         }
 
-        function getRectIntersect(r1, r2) {
-            return !(r2.left > r1.right || r2.right < r1.left || r2.top > r1.bottom || r2.bottom < r1.top);
+        if (polaroidBitmap) {
+          ctx.globalAlpha = 0.95 * polaroidFade;
+          for (let i = 0; i < bouncers.length; i++) {
+            const p = bouncers[i];
+            const cx = p.x + p.w / 2;
+            const cy = p.y + p.h / 2;
+            ctx.translate(cx, cy);
+            ctx.rotate(p.rot);
+            ctx.drawImage(polaroidBitmap, -p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.rotate(-p.rot);
+            ctx.translate(-cx, -cy);
+          }
         }
+      }
 
-        function handleObjectCollision(photo, objRect) {
-            let pRect = { left: photo.x, top: photo.y, right: photo.x + photo.w, bottom: photo.y + photo.h, width: photo.w, height: photo.h };
+      // 3. Shockwave Rings
+      for (let i = shockRings.length - 1; i >= 0; i--) {
+        const r = shockRings[i];
+        r.r += (r.maxR - r.r) * Math.min(1, 0.11 * dt);
+        r.alpha -= 0.024 * dt;
+        if (r.alpha <= 0) { shockRings.splice(i, 1); continue; }
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = `${r.color}${r.alpha.toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
 
-            if (getRectIntersect(pRect, objRect)) {
-                let leftOverlap = objRect.right - pRect.left;
-                let rightOverlap = pRect.right - objRect.left;
-                let topOverlap = objRect.bottom - pRect.top;
-                let bottomOverlap = pRect.bottom - objRect.top;
+      // 4. Ribbon & Nova Particles (No save/restore per particle)
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.vy += b.gravity * dt;
+        b.vx *= Math.pow(0.976, dt);
+        b.life -= b.decay * dt;
+        if (b.life <= 0) { burstParticles.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.min(1, b.life * 1.25);
+        ctx.drawImage(b.spr, b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
+      }
 
-                let minOverlap = Math.min(leftOverlap, rightOverlap, topOverlap, bottomOverlap);
-                let impactX = pRect.left + (pRect.width / 2);
-                let impactY = pRect.top + (pRect.height / 2);
+      ctx.globalAlpha = 1;
+      vaultRaf = requestAnimationFrame(renderVault);
+    }
 
-                if (minOverlap === leftOverlap) { photo.x = objRect.right; photo.vx *= -1; impactX = objRect.right; } 
-                else if (minOverlap === rightOverlap) { photo.x = objRect.left - photo.w; photo.vx *= -1; impactX = objRect.left; } 
-                else if (minOverlap === topOverlap) { photo.y = objRect.bottom; photo.vy *= -1; impactY = objRect.bottom; } 
-                else { photo.y = objRect.top - photo.h; photo.vy *= -1; impactY = objRect.top; }
-                
-                createRibbonBurst(impactX, impactY);
-            }
+    // =========================================================================
+    // 5. VAULT KEYPAD LOGIC (ANY DIGIT TRIGGERS SMOOTH SPIN — ZERO WRONG-PASS LAG!)
+    // =========================================================================
+    let currentPIN = "";
+    let lockInputs = true;
+
+    function updatePinUI() {
+      pinSlot0.textContent = currentPIN[0] || "–";
+      pinSlot1.textContent = currentPIN[1] || "–";
+      pinSlot0.classList.toggle("filled", Boolean(currentPIN[0]));
+      pinSlot1.classList.toggle("filled", Boolean(currentPIN[1]));
+      pinSlot0.classList.toggle("ok", isUnlocked);
+      pinSlot1.classList.toggle("ok", isUnlocked);
+    }
+
+    function clearPIN() {
+      if (isUnlocked) return;
+      currentPIN = "";
+      updatePinUI();
+      vaultHint.textContent = "Tap or type passcode 💖";
+      vaultHint.className = "vault-hint";
+    }
+
+    function pressDigit(d) {
+      if (lockInputs || isUnlocked || currentPIN.length >= 2) return;
+      haptic(12);
+
+      // Trigger smooth Polaroid turning as soon as ANY digit is entered (no wrong pass needed!)
+      isSpinActive = true;
+
+      currentPIN += String(d);
+      updatePinUI();
+      vaultHint.textContent = "";
+
+      if (currentPIN.length === 2) {
+        if (currentPIN === CORRECT_PIN) {
+          isUnlocked = true;
+          updatePinUI();
+          haptic([18, 30, 26, 38, 52]);
+          vaultHint.textContent = "Unlocked! 💖";
+          vaultHint.className = "vault-hint ok";
+          vaultCard.classList.add("fade-out");
+          launchUnlockCelebration();
+
+          setTimeout(() => exitVeil.classList.add("active"), 1550);
+          setTimeout(() => { const s = SiteSongAudio.saveForNext(); window.location.href = s ? `${NEXT_PAGE}?u=${s}` : NEXT_PAGE; }, 2500);
+        } else {
+          haptic([45, 38, 65]);
+          vaultHint.textContent = "Wrong! ❌";
+          vaultHint.className = "vault-hint err";
+          vaultCard.classList.remove("shake");
+          requestAnimationFrame(() => vaultCard.classList.add("shake"));
+          setTimeout(() => {
+            vaultCard.classList.remove("shake");
+            clearPIN();
+          }, 800);
         }
+      }
+    }
 
-        function handlePhotoCollision(p1, p2) {
-            let r1 = { left: p1.x, right: p1.x + p1.w, top: p1.y, bottom: p1.y + p1.h, width: p1.w, height: p1.h };
-            let r2 = { left: p2.x, right: p2.x + p2.w, top: p2.y, bottom: p2.y + p2.h, width: p2.w, height: p2.h };
+    keypadGrid.addEventListener("pointerdown", (e) => {
+      const btn = e.target.closest(".key-btn");
+      if (!btn || btn.classList.contains("spacer") || lockInputs || isUnlocked) return;
+      e.preventDefault();
+      btn.classList.add("pressed");
+      setTimeout(() => btn.classList.remove("pressed"), 120);
+      const k = btn.dataset.key;
+      if (k === "clear") { haptic(10); clearPIN(); }
+      else pressDigit(k);
+    });
 
-            if (getRectIntersect(r1, r2)) {
-                let tempVx = p1.vx; let tempVy = p1.vy;
-                p1.vx = p2.vx; p1.vy = p2.vy;
-                p2.vx = tempVx; p2.vy = tempVy;
+    window.addEventListener("keydown", (e) => {
+      if (lockInputs || isUnlocked) return;
+      if (/^[0-9]$/.test(e.key)) {
+        const btn = keypadGrid.querySelector(`[data-key="${e.key}"]`);
+        if (btn) { btn.classList.add("pressed"); setTimeout(() => btn.classList.remove("pressed"), 120); }
+        pressDigit(e.key);
+      } else if (e.key === "Backspace" || e.key === "Delete" || e.key.toLowerCase() === "c") {
+        clearPIN();
+      }
+    });
 
-                let dx = (p1.x + p1.w/2) - (p2.x + p2.w/2);
-                let dy = (p1.y + p1.h/2) - (p2.y + p2.h/2);
-                let overlapX = (p1.w/2 + p2.w/2) - Math.abs(dx);
-                let overlapY = (p1.h/2 + p2.h/2) - Math.abs(dy);
+    // =========================================================================
+    // 6. CINEMATIC INTRO -> SILKY VAULT REVEAL
+    // =========================================================================
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-                if (overlapX < overlapY) {
-                    if (dx > 0) { p1.x += overlapX/2; p2.x -= overlapX/2; } else { p1.x -= overlapX/2; p2.x += overlapX/2; }
-                } else {
-                    if (dy > 0) { p1.y += overlapY/2; p2.y -= overlapY/2; } else { p1.y -= overlapY/2; p2.y += overlapY/2; }
-                }
+    async function runIntroSequence() {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, wait(450)]);
+      }
+      await wait(220);
 
-                let impactX = (p1.x + p1.w/2 + p2.x + p2.w/2) / 2;
-                let impactY = (p1.y + p1.h/2 + p2.y + p2.h/2) / 2;
-                createRibbonBurst(impactX, impactY);
-            }
+      for (let i = 0; i < INTRO_LINES.length; i++) {
+        const item = INTRO_LINES[i];
+        introLine.textContent = item.text;
+        introLine.className = `intro-line ${item.cls}`;
+
+        const aIn = introLineWrap.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, 14px, 0) scale(0.95)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }
+          ],
+          { duration: 980, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        );
+        await aIn.finished;
+
+        const aHold = introLineWrap.animate(
+          [
+            { transform: "translate3d(0, 0, 0) scale(1)" },
+            { transform: "translate3d(0, -3px, 0) scale(1.022)" }
+          ],
+          { duration: item.cls === "is-finale" ? 2000 : 1650, easing: "ease-in-out", fill: "forwards" }
+        );
+        await aHold.finished;
+
+        const aOut = introLineWrap.animate(
+          [
+            { opacity: 1, transform: "translate3d(0, -3px, 0) scale(1.022)" },
+            { opacity: 0, transform: "translate3d(0, -12px, 0) scale(1.04)" }
+          ],
+          { duration: 760, easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" }
+        );
+        await aOut.finished;
+        aIn.cancel(); aHold.cancel(); aOut.cancel();
+        await wait(140);
+      }
+
+      resizeVault();
+      initVaultPhysics();
+      vaultActive = true;
+      lastVaultT = performance.now();
+      vaultRaf = requestAnimationFrame(renderVault);
+
+      introScreen.classList.add("hidden");
+      lockInputs = false;
+      setTimeout(() => {
+        introRunning = false;
+        if (introRaf) { cancelAnimationFrame(introRaf); introRaf = null; }
+        introScreen.style.display = "none";
+      }, 1100);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (introRaf) { cancelAnimationFrame(introRaf); introRaf = null; }
+        if (vaultRaf) { cancelAnimationFrame(vaultRaf); vaultRaf = null; }
+      } else {
+        if (introRunning && !introRaf) { lastIntroT = performance.now(); introRaf = requestAnimationFrame(renderIntro); }
+        if (vaultActive && !vaultRaf) { lastVaultT = performance.now(); vaultRaf = requestAnimationFrame(renderVault); }
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (introRunning) resizeIntro();
+      if (vaultActive) resizeVault();
+    });
+
+
+    // =========================================================================
+    // CONTINUOUS SITE AUDIO (PART 1): until.mp3 (Pre-Trimmed Peak 0:00-1:47)
+    // Seamless across index.html -> surprise.html, fades cleanly into continue.html
+    // =========================================================================
+    const SiteSongAudio = (function initSiteUntilAudio() {
+      const TARGET_VOL = 0.58;
+      const IS_START = true;
+      const audio = document.getElementById("siteSongAudio");
+      if (!audio) return { saveForNext: () => "", fadeOut: () => {} };
+      audio.loop = true;
+
+      if (IS_START) {
+        try {
+          sessionStorage.removeItem("angrybird_until_time");
+          sessionStorage.removeItem("angrybird_until_stamp");
+          sessionStorage.removeItem("angrybird_bgm_time");
+          sessionStorage.removeItem("angrybird_bgm_stamp");
+        } catch (_) {}
+      }
+
+      function readResumeTime() {
+        if (IS_START) return 0;
+        const params = new URLSearchParams(window.location.search);
+        const q = parseFloat(params.get("u"));
+        let saved = NaN, stamp = NaN;
+        try {
+          saved = parseFloat(sessionStorage.getItem("angrybird_until_time"));
+          stamp = parseFloat(sessionStorage.getItem("angrybird_until_stamp"));
+        } catch (_) {}
+        if (isFinite(saved) && saved >= 0) {
+          const elapsed = isFinite(stamp) ? Math.min(3.5, Math.max(0, (Date.now() - stamp) / 1000)) : 0;
+          return saved + elapsed;
         }
+        if (isFinite(q) && q >= 0) return q;
+        return 0;
+      }
 
-        function updatePhotos() {
-            if (isUnlocked) return; // Stop bouncing calculations if unlocked
-            
-            const screenBounds = { w: document.documentElement.clientWidth, h: document.documentElement.clientHeight };
-            const keypadRect = keypadBox.getBoundingClientRect();
-            
-            if (isSpinning) {
-                currentRotation += 3; // Spin speed
-            }
+      let pendingTime = readResumeTime();
+      let isFadingOut = false;
+      let startedOnce = false;
 
-            photos.forEach(photo => {
-                photo.x += photo.vx;
-                photo.y += photo.vy;
-                handleScreenCollision(photo, screenBounds);
-                handleObjectCollision(photo, keypadRect);
-            });
-
-            for (let i = 0; i < photos.length; i++) {
-                for (let j = i + 1; j < photos.length; j++) {
-                    if (photos[i].w > 0 && photos[j].w > 0) {
-                        handlePhotoCollision(photos[i], photos[j]);
-                    }
-                }
-            }
-
-            photos.forEach(photo => {
-                photo.elem.style.transform = `translate(${photo.x}px, ${photo.y}px) rotate(${currentRotation}deg)`;
-            });
-
-            requestAnimationFrame(updatePhotos);
+      function applyStart() {
+        if (pendingTime === null) return;
+        if (isFinite(audio.duration) && audio.duration > 1) {
+          const target = pendingTime % audio.duration;
+          try { audio.currentTime = target; } catch (_) {}
+          pendingTime = null;
         }
+      }
 
-        // --- Floating Hearts Logic ---
-        function createHeart() {
-            const container = document.getElementById('heartContainer');
-            const heart = document.createElement('div');
-            heart.classList.add('floating-heart');
-            heart.innerText = '💗'; 
+      function fadeIn() {
+        try {
+          audio.volume = 0.05;
+          const t0 = performance.now();
+          function step(now) {
+            if (isFadingOut || audio.paused) return;
+            const p = Math.min(1, (now - t0) / 800);
+            audio.volume = 0.05 + (TARGET_VOL - 0.05) * p;
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        } catch (_) {}
+      }
 
-            const randomX = Math.random() * 100;
-            
-            // If unlocked, make hearts rise super fast. If normal, rise slowly.
-            const baseDuration = isUnlocked ? 1.5 : 4; 
-            const randomDuration = baseDuration + Math.random() * (isUnlocked ? 1.5 : 5); 
-            
-            const randomSize = 1.5 + Math.random() * 3; 
-            const randomDelay = Math.random() * 0.5; 
+      function removeUnlock() {
+        window.removeEventListener("pointerdown", onGesture, true);
+        window.removeEventListener("touchstart", onGesture, true);
+        window.removeEventListener("click", onGesture, true);
+        window.removeEventListener("keydown", onGesture, true);
+      }
 
-            heart.style.left = randomX + '%';
-            heart.style.animationDuration = randomDuration + 's';
-            heart.style.fontSize = randomSize + 'rem';
-            heart.style.animationDelay = randomDelay + 's';
-
-            container.appendChild(heart);
-            setTimeout(() => heart.remove(), (randomDuration + randomDelay) * 1000);
+      function tryPlay(withFade = IS_START) {
+        if (isFadingOut) return;
+        applyStart();
+        const pr = audio.play();
+        if (pr && typeof pr.then === "function") {
+          pr.then(() => {
+            applyStart();
+            if (!startedOnce && withFade) fadeIn();
+            else audio.volume = TARGET_VOL;
+            startedOnce = true;
+            removeUnlock();
+          }).catch(() => {});
         }
+      }
 
-        // Declare the interval variable but DO NOT start it yet
-        let heartInterval; 
+      function onGesture() {
+        if (audio.paused && !isFadingOut) tryPlay(true);
+      }
 
-        window.addEventListener('load', () => {
-            const screenW = document.documentElement.clientWidth;
-            const screenH = document.documentElement.clientHeight;
-            const margin = 20; 
-            
-            setTimeout(() => {
-                photos.forEach(photo => {
-                    photo.w = photo.elem.offsetWidth;
-                    photo.h = photo.elem.offsetHeight;
-                });
+      window.addEventListener("pointerdown", onGesture, { capture: true, passive: true });
+      window.addEventListener("touchstart", onGesture, { capture: true, passive: true });
+      window.addEventListener("click", onGesture, { capture: true, passive: true });
+      window.addEventListener("keydown", onGesture, { capture: true, passive: true });
 
-                photos[0].x = margin; photos[0].y = margin;
-                photos[1].x = screenW - photos[1].w - margin; photos[1].y = margin;
-                photos[2].x = margin; photos[2].y = screenH - photos[2].h - margin;
-                photos[3].x = screenW - photos[3].w - margin; photos[3].y = screenH - photos[3].h - margin;
+      audio.addEventListener("loadedmetadata", () => {
+        applyStart();
+        if (audio.paused && !isFadingOut) tryPlay(IS_START);
+      });
+      audio.addEventListener("canplay", () => {
+        if (audio.paused && !isFadingOut) tryPlay(IS_START);
+      }, { once: true });
+      audio.addEventListener("ended", () => {
+        if (isFadingOut) return;
+        try { audio.currentTime = 0; } catch (_) {}
+        audio.play().catch(() => {});
+      });
 
-                // Intentionally NOT calling requestAnimationFrame(updatePhotos) here yet to prevent lag during intro
-            }, 50);
-        });
+      function saveForNext() {
+        const cur = isFinite(audio.currentTime) && audio.currentTime >= 0 ? audio.currentTime : 0;
+        try {
+          sessionStorage.setItem("angrybird_until_time", cur.toFixed(2));
+          sessionStorage.setItem("angrybird_until_stamp", String(Date.now()));
+        } catch (_) {}
+        return cur.toFixed(2);
+      }
 
-        // ==========================================
-        // --- ADDED: CINEMATIC INTRO SEQUENCE ---
-        // ==========================================
-        const introLines = [
-            "Welcome",
-            "This page is exclusively coded from the root to the top",
-            "Just for Beetroot 🎀",
-            "Made with love",
-            "By ANGRYBIRD ⚡",
-            "I LOVE YOU 3000"
-        ];
+      function fadeOut() {
+        isFadingOut = true;
+        removeUnlock();
+        try {
+          sessionStorage.removeItem("angrybird_until_time");
+          sessionStorage.removeItem("angrybird_until_stamp");
+        } catch (_) {}
+        if (audio.paused) return;
+        const startVol = audio.volume;
+        const t0 = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - t0) / 560);
+          audio.volume = Math.max(0, startVol * (1 - p));
+          if (p < 1) requestAnimationFrame(step);
+          else audio.pause();
+        }
+        requestAnimationFrame(step);
+      }
 
-        const introScreen = document.getElementById('intro-screen');
-        const introTextElem = document.getElementById('intro-text-content');
+      window.addEventListener("pagehide", () => {
+        if (!isFadingOut) saveForNext();
+      });
 
-        // Safely intercept keyboard inputs so they don't type in the vault while intro is playing
-        window.addEventListener('keydown', (e) => {
-            if (introScreen.style.display !== 'none') {
-                e.stopPropagation(); // Stops it from reaching the vault logic
-            }
-        }, true); // The 'true' uses the capturing phase to catch it first
+      tryPlay(IS_START);
+      return { saveForNext, fadeOut, tryPlay };
+    })();
 
-        // GSAP Timeline setup
-        const tl = gsap.timeline({
-            onComplete: () => {
-                // Fade out the black screen revealing the vault underneath
-                gsap.to(introScreen, { 
-                    opacity: 0, 
-                    duration: 1.5, 
-                    ease: "power2.inOut", 
-                    onComplete: () => {
-                        introScreen.style.display = 'none';
-                        
-                        // --- START THE BACKGROUND ANIMATIONS NOW ---
-                        // Now that the intro is completely finished, we start the heavy tasks
-                        heartInterval = setInterval(createHeart, 250);
-                        requestAnimationFrame(updatePhotos);
-                    }
-                });
-            }
-        });
 
-        // Loop through the text array and append exactly 6-second sequences for each
-        introLines.forEach((text) => {
-            tl.call(() => { introTextElem.innerText = text; })
-              // Fade in and scale up (4 seconds), forcing GPU layers
-              .fromTo(introTextElem, 
-                  { opacity: 0, scale: 0.95, force3D: true }, 
-                  { opacity: 1, scale: 1, duration: 4.0, ease: "power3.out", force3D: true }
-              )
-              // Fade out and continue scaling slightly (2 seconds) -> Total 6s gap
-              .to(introTextElem, { 
-                  opacity: 0, 
-                  scale: 1.05, 
-                  duration: 2.0, 
-                  ease: "power2.inOut",
-                  force3D: true
-              });
-        });
-
-    </script>
+    runIntroSequence();
+  </script>
 </body>
 </html>
