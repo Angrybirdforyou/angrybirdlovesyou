@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Surprise 💗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    html {
+      font-size: clamp(11px, min(3.35vw, 1.72dvh), 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #040406;
+      color: #f2eef4;
+      font-family: "Space Mono", monospace;
+      touch-action: manipulation;
+    }
+
+    /* Single 60fps Canvas: Radar Grid + Fusion Arcs + Glitch Static + Liquid Fill + Arrow Trail + REAL Thanos Dust */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.72s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* =====================================================================
+       PHASE 1: SPLIT PIXEL HEARTS (BEETROOT & Angrybird)
+       ===================================================================== */
+    #startScreen {
+      cursor: pointer;
+    }
+
+    .split-hearts {
+      position: relative;
+      width: min(17.5rem, 62vmin);
+      height: min(17.5rem, 62vmin);
+      display: flex;
+      margin-bottom: 3.4rem;
+    }
+
+    .heart-half {
+      position: relative;
+      width: 50%;
+      height: 100%;
+      transition: transform 2.1s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .heart-half img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 14px rgba(255, 75, 114, 0.42));
+    }
+
+    .left-half  { transform: translate3d(-92%, 0, 0); }
+    .right-half { transform: translate3d(92%, 0, 0); }
+    .split-hearts.merged .left-half,
+    .split-hearts.merged .right-half {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .name-label {
+      position: absolute;
+      bottom: -2.4rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #ff7c9c;
+      white-space: nowrap;
+      text-shadow: 0 0 12px rgba(255, 82, 128, 0.55);
+      transition: opacity 0.45s ease;
+    }
+
+    .tap-cue {
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 232, 0.62);
+      transition: opacity 0.4s ease;
+      animation: cuePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes cuePulse {
+      0%, 100% { opacity: 0.45; }
+      50%      { opacity: 0.95; }
+    }
+
+    #establishingText {
+      position: absolute;
+      bottom: max(3.6rem, 12vh);
+      font-size: 0.92rem;
+      letter-spacing: 0.14em;
+      color: #ffd3a8;
+      text-shadow: 0 0 14px rgba(255, 180, 120, 0.48);
+      opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+
+    .shake-hit {
+      animation: screenShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes screenShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      18%      { transform: translate3d(-5px, -3px, 0) rotate(-0.6deg); }
+      38%      { transform: translate3d(5px, 3px, 0) rotate(0.6deg); }
+      58%      { transform: translate3d(-3px, 2px, 0) rotate(-0.3deg); }
+      78%      { transform: translate3d(3px, -2px, 0) rotate(0.3deg); }
+    }
+
+    /* =====================================================================
+       PHASE 2: TERMINAL TYPEWRITER + CONNECTION LOST + RECONNECTING
+       ===================================================================== */
+    .terminal-card {
+      width: min(36rem, 90vw);
+      padding: 1.8rem 1.4rem;
+      border-radius: 1.1rem;
+      border: 1px solid rgba(255, 124, 156, 0.24);
+      background: linear-gradient(155deg, rgba(22, 10, 18, 0.85), rgba(8, 6, 10, 0.92));
+      box-shadow: 0 1.2rem 3rem rgba(0, 0, 0, 0.72), 0 0 1.8rem rgba(232, 56, 101, 0.14);
+      text-align: center;
+      transition: opacity 0.55s ease;
+    }
+
+    .term-badge {
+      font-size: 0.64rem;
+      letter-spacing: 0.26em;
+      color: rgba(255, 184, 146, 0.72);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    #terminalBox {
+      font-size: clamp(0.92rem, 3.2vw, 1.26rem);
+      line-height: 1.85;
+      color: #fff3f7;
+      min-height: 3.4em;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 0.52em;
+      height: 1.15em;
+      background: #ff6b8b;
+      vertical-align: -0.18em;
+      margin-left: 3px;
+      box-shadow: 0 0 10px rgba(255, 107, 139, 0.85);
+      animation: blink 0.9s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0; }
+    }
+
+    .warning-icon {
+      font-size: clamp(3rem, 11vw, 4.8rem);
+      margin-bottom: 0.75rem;
+      filter: drop-shadow(0 0 18px rgba(255, 72, 72, 0.75));
+      animation: warnPulse 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes warnPulse {
+      from { transform: scale(0.96); opacity: 0.85; }
+      to   { transform: scale(1.06); opacity: 1; }
+    }
+
+    .lost-text {
+      color: #ff4f5e;
+      font-size: clamp(1.35rem, 5.5vw, 2.3rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-shadow: 0 0 22px rgba(255, 79, 94, 0.65);
+    }
+
+    .mc-heart-box {
+      position: relative;
+      width: min(13rem, 42vmin);
+      height: min(13rem, 42vmin);
+    }
+
+    .mc-heart-ghost {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      opacity: 0.16;
+      filter: grayscale(1);
+    }
+
+    .heart-fill-wrapper {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0%;
+      overflow: hidden;
+      transition: height 2.9s cubic-bezier(0.25, 0.85, 0.35, 1);
+    }
+
+    .heart-red {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: min(13rem, 42vmin);
+      object-fit: contain;
+      object-position: bottom;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 16px rgba(255, 72, 108, 0.65));
+    }
+
+    .reconnect-text {
+      margin-top: 1.5rem;
+      color: #5ee39a;
+      font-size: 0.94rem;
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 14px rgba(94, 227, 154, 0.45);
+    }
+
+    /* =====================================================================
+       PHASE 3: CUPID HEART FINALE + REAL THANOS DUST DISINTEGRATION
+       ===================================================================== */
+    #finalScreen {
+      cursor: pointer;
+    }
+
+    .emoji-scene {
+      position: relative;
+      width: min(16.5rem, 58vmin);
+      height: min(16.5rem, 58vmin);
+    }
+
+    .emoji-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .float-controller {
+      transform: translate3d(0, 72vh, 0) scale(0.45);
+      opacity: 0;
+    }
+
+    .float-controller.begin-float {
+      animation:
+        heartRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        heartBob 3s ease-in-out 1.15s infinite;
+    }
+
+    @keyframes heartRise {
+      0%   { transform: translate3d(0, 72vh, 0) scale(0.35); opacity: 0; }
+      55%  { opacity: 1; }
+      100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    }
+
+    @keyframes heartBob {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50%      { transform: translate3d(0, -10px, 0); }
+    }
+
+    #impactContainer {
+      transform-origin: center;
+      transition: opacity 0.45s ease;
+    }
+
+    #impactContainer.hit {
+      animation: hitShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes hitShake {
+      0%   { transform: scale(1) rotate(0deg); }
+      22%  { transform: scale(0.88) translate3d(12px, 12px, 0) rotate(-8deg); }
+      44%  { transform: scale(1.07) translate3d(-7px, -7px, 0) rotate(4deg); }
+      68%  { transform: scale(0.97) translate3d(3px, 3px, 0) rotate(-2deg); }
+      100% { transform: scale(1) translate3d(0, 0, 0) rotate(0deg); }
+    }
+
+    .arrow-layer {
+      opacity: 0;
+      transform: translate3d(-85vw, -85vh, 0);
+    }
+
+    .arrow-layer.shoot {
+      animation: arrowStrike 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+
+    @keyframes arrowStrike {
+      0%   { transform: translate3d(-85vw, -85vh, 0); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translate3d(0, 0, 0); opacity: 1; }
+    }
+
+    .final-ui-text {
+      position: fixed;
+      bottom: max(2.2rem, env(safe-area-inset-bottom) + 1.2rem);
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(255, 224, 232, 0.68);
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      z-index: 12;
+    }
+
+    .exit-veil {
+      position: fixed;
+      inset: 0;
+      background: #040406;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.85s ease;
+    }
+    .exit-veil.active { opacity: 1; }
+  </style>
+  <link rel="stylesheet" href="sharp.css">
+</head>
+<body>
+
+  <audio id="siteSongAudio" src="until.mp3" preload="auto" loop></audio>
+
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- Phase 1: Split Pixel Hearts -->
+  <section id="startScreen" class="screen active">
+    <div class="split-hearts" id="splitHearts">
+      <div class="heart-half left-half">
+        <img src="REPLACE_WITH_LEFT_HEART_LINK.png" alt="Left Heart" />
+        <div class="name-label" id="lblBeet">BEETROOT</div>
+      </div>
+      <div class="heart-half right-half">
+        <img src="REPLACE_WITH_RIGHT_HEART_LINK.png" alt="Right Heart" />
+        <div class="name-label" id="lblAngry">Angrybird</div>
+      </div>
+    </div>
+    <div class="tap-cue" id="tapCue">Tap to connect 💗</div>
+    <div id="establishingText">Establishing Connection...</div>
+  </section>
+
+  <!-- Phase 2: Terminal Typewriter -->
+  <section id="terminalScreen" class="screen">
+    <div class="terminal-card" id="terminalCard">
+      <div class="term-badge">ENCRYPTED SIGNAL · BEETROOT ↔ ANGRYBIRD</div>
+      <div id="terminalBox"></div>
+    </div>
+  </section>
+
+  <!-- Phase 2B: Connection Lost -->
+  <section id="lostScreen" class="screen">
+    <div class="warning-icon">⚠️</div>
+    <div class="lost-text">Connection Lost</div>
+  </section>
+
+  <!-- Phase 2C: Reconnecting Pixel Heart Fill -->
+  <section id="reconnectScreen" class="screen">
+    <div class="mc-heart-box">
+      <img src="REPLACE_WITH_WHOLE_HEART_LINK.png" alt="" class="mc-heart-ghost" />
+      <div class="heart-fill-wrapper" id="fillWrapper">
+        <img src="REPLACE_WITH_WHOLE_HEART_LINK.png" alt="Whole Heart" class="heart-red" />
+      </div>
+    </div>
+    <div class="reconnect-text">Connection Restablishing...</div>
+  </section>
+
+  <!-- Phase 3: Cupid Arrow + Real Thanos Dust Disintegration -->
+  <section id="finalScreen" class="screen">
+    <div class="emoji-scene" id="emojiScene">
+      <div id="floatContainer" class="emoji-layer float-controller">
+        <div id="impactContainer" class="emoji-layer">
+          <svg class="emoji-layer arrow-layer" viewBox="0 0 250 250">
+            <line x1="40" y1="40" x2="100" y2="100" stroke="#c8946e" stroke-width="8" stroke-linecap="round"/>
+            <path fill="#ffffff" stroke="#d8d8d8" stroke-width="2" d="M 40,40 L 20,20 L 50,20 Z" />
+            <path fill="#ffffff" stroke="#d8d8d8" stroke-width="2" d="M 40,40 L 20,20 L 20,50 Z" />
+          </svg>
+          <svg class="emoji-layer" viewBox="0 0 250 250">
+            <defs>
+              <linearGradient id="cupidHeartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff5c77" />
+                <stop offset="55%" stop-color="#e8244f" />
+                <stop offset="100%" stop-color="#b5123b" />
+              </linearGradient>
+            </defs>
+            <path fill="url(#cupidHeartGrad)" d="M125,210 C125,210 25,135 25,75 C25,35 55,15 85,35 C105,48 125,70 125,70 C125,70 145,48 165,35 C195,15 225,35 225,75 C225,135 125,210 125,210 Z"/>
+            <path fill="#ff9eb0" d="M50,75 C50,55 65,40 85,50 C90,52 75,55 60,75 C55,85 50,75 50,75 Z" opacity="0.58"/>
+          </svg>
+          <svg class="emoji-layer arrow-layer" viewBox="0 0 250 250">
+            <line x1="150" y1="150" x2="210" y2="210" stroke="#c8946e" stroke-width="8" stroke-linecap="round"/>
+            <polygon points="230,230 190,210 210,190" fill="#e2e8f0"/>
+            <polygon points="230,230 190,210 210,210" fill="#94a3b8"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div class="final-ui-text" id="finalUiText">Tap anywhere to continue</div>
+  </section>
+
+  <div class="exit-veil" id="exitVeil"></div>
+
+  <script>
+    (function purgeStaleCaches() {
+      if (!("caches" in window)) return;
+      caches.keys().then((keys) => {
+        keys.forEach((k) => {
+          if (k !== "angrybird-media-v15" && k.startsWith("angrybird-")) caches.delete(k);
+        });
+      }).catch(() => {});
+    })();
+    const NEXT_PAGE = "continue.html";
+    const PART_1 = "this text was only for Beetroot ";
+    const PART_2 = "sorry guys not for you ,*also if your screen is having issues ,*with displaying this site ,*try zooming out a bit .";
+
+    const HAPTICS_OK = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+    function haptic(p) { if (HAPTICS_OK) try { navigator.vibrate(p); } catch (_) {} }
+
+    function getOptimalDpr() {
+      const raw = window.devicePixelRatio || 1;
+      const desk = window.matchMedia("(hover: hover) and (pointer: fine)").matches && window.innerWidth >= 768;
+      return desk ? Math.max(1.5, Math.min(raw, 2)) : Math.min(raw, 2);
+    }
+
+    // =========================================================================
+    // 1. 60FPS SIGNAL / SHOCKWAVE / GLITCH / THANOS DUST CANVAS ENGINE
+    // =========================================================================
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d", { alpha: true });
+
+    let W = 0, H = 0, dpr = 1;
+    let rafId = null;
+    let ambientMotes = [];
+    let shockwaves = [];
+    let sparks = [];
+    let dustParticles = []; // REAL Thanos disintegration dust!
+    let glitchIntensity = 0;
+    let drawTetherArc = true;
+    let tetherStrength = 1;
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = getOptimalDpr();
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initMotes() {
+      ambientMotes = [];
+      for (let i = 0; i < 24; i++) {
+        ambientMotes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 1 + Math.random() * 2.2,
+          vy: 0.14 + Math.random() * 0.28,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.12 + Math.random() * 0.28
+        });
+      }
+    }
+
+    function spawnFusionShockwave() {
+      const cx = W / 2, cy = H / 2 - 22;
+      shockwaves.push(
+        { x: cx, y: cy, r: 10, maxR: Math.min(W, H) * 0.56, alpha: 0.92, color: "255, 92, 134" },
+        { x: cx, y: cy, r: 4,  maxR: Math.min(W, H) * 0.36, alpha: 0.80, color: "255, 206, 152" }
+      );
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.22;
+        const spd = 2.0 + Math.random() * 5.2;
+        sparks.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 2 + Math.random() * 3.5,
+          color: i % 2 === 0 ? "255, 118, 154" : "255, 214, 166",
+          life: 1,
+          decay: 0.018 + Math.random() * 0.012
+        });
+      }
+    }
+
+    function spawnArrowImpactBurst() {
+      const cx = W / 2, cy = H / 2;
+      shockwaves.push({ x: cx, y: cy, r: 14, maxR: Math.min(W, H) * 0.42, alpha: 0.88, color: "255, 214, 166" });
+      for (let i = 0; i < 30; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.4 + Math.random() * 5.8;
+        sparks.push({
+          x: cx + (Math.random() - 0.5) * 20,
+          y: cy + (Math.random() - 0.5) * 20,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 2 + Math.random() * 3.2,
+          color: i % 3 === 0 ? "255, 255, 255" : (i % 3 === 1 ? "255, 92, 128" : "255, 204, 148"),
+          life: 1,
+          decay: 0.02 + Math.random() * 0.015
+        });
+      }
+    }
+
+    // REAL 450-Particle Thanos Dust Wind Disintegration Shaped Like the Heart!
+    function spawnThanosDust(rect) {
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const scale = rect.width * 0.34;
+      const palette = [
+        "255, 82, 114", "232, 36, 79", "255, 162, 180",
+        "235, 192, 152", "218, 224, 232", "186, 40, 74"
+      ];
+
+      // Sample points inside parametric heart curve so dust genuinely peels off the heart silhouette
+      for (let i = 0; i < 440; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const rad = Math.sqrt(Math.random());
+        const hx = 16 * Math.pow(Math.sin(t), 3) / 17;
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17;
+        const px = cx + hx * scale * rad;
+        const py = cy + hy * scale * rad;
+
+        // Right-edge particles peel away first, sweeping smoothly right-to-left -> blown up-right!
+        const normX = (px - (cx - scale)) / (scale * 2);
+        const delay = Math.max(0, (1 - normX) * 42 + Math.random() * 20);
+
+        dustParticles.push({
+          x: px,
+          y: py,
+          vx: 0.7 + Math.random() * 2.4,
+          vy: -(0.6 + Math.random() * 2.2),
+          swirl: (Math.random() - 0.5) * 0.06,
+          size: 1.5 + Math.random() * 3.4,
+          color: palette[i % palette.length],
+          delay,
+          life: 1,
+          decay: 0.0085 + Math.random() * 0.007
+        });
+      }
+    }
+
+    let lastT = performance.now();
+    function renderFX(now) {
+      if (document.hidden) { rafId = null; return; }
+      const dt = Math.min((now - lastT) / 16.667, 2);
+      lastT = now;
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Subtle Ambient Signal Motes
+      for (let i = 0; i < ambientMotes.length; i++) {
+        const m = ambientMotes[i];
+        m.y -= m.vy * dt;
+        m.phase += 0.02 * dt;
+        if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
+        ctx.fillStyle = `rgba(255, 224, 232, ${(m.alpha * (0.5 + 0.5 * Math.sin(m.phase))).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Magnetic Signal Tether Arc on Start Screen
+      if (drawTetherArc && tetherStrength > 0.01) {
+        const cy = H / 2 - 26;
+        const span = Math.min(W * 0.34, 180) * tetherStrength;
+        const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 118, 152, ${(0.22 + 0.22 * pulse) * tetherStrength})`;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - span, cy);
+        ctx.quadraticCurveTo(W / 2, cy - 18 * Math.sin(now * 0.004), W / 2 + span, cy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. CRT Scanlines & Glitch Static Bars during Connection Lost
+      if (glitchIntensity > 0.01) {
+        for (let i = 0; i < 6; i++) {
+          if (Math.random() < glitchIntensity * 0.55) {
+            const gy = Math.random() * H;
+            const gh = 1 + Math.random() * 5;
+            ctx.fillStyle = i % 2 === 0
+              ? `rgba(255, 72, 94, ${(0.18 * glitchIntensity).toFixed(3)})`
+              : `rgba(120, 225, 255, ${(0.12 * glitchIntensity).toFixed(3)})`;
+            ctx.fillRect(0, gy, W, gh);
+          }
+        }
+      }
+
+      // 4. Energy Shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i];
+        s.r += (s.maxR - s.r) * Math.min(1, 0.08 * dt);
+        s.alpha -= 0.018 * dt;
+        if (s.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+        ctx.strokeStyle = `rgba(${s.color}, ${s.alpha.toFixed(3)})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 5. Fusion & Arrow Sparks
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= Math.pow(0.955, dt);
+        p.vy *= Math.pow(0.955, dt);
+        p.life -= p.decay * dt;
+        if (p.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(${p.color}, ${p.life.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 6. REAL Thanos Disintegration Dust Particles
+      for (let i = dustParticles.length - 1; i >= 0; i--) {
+        const d = dustParticles[i];
+        if (d.delay > 0) {
+          d.delay -= dt;
+          continue;
+        }
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        d.vx += 0.032 * dt; // Gentle wind acceleration toward top-right
+        d.vy += (Math.sin(d.x * 0.025) * 0.06 + d.swirl) * dt;
+        d.life -= d.decay * dt;
+        if (d.life <= 0) { dustParticles.splice(i, 1); continue; }
+
+        ctx.fillStyle = `rgba(${d.color}, ${Math.min(1, d.life * 1.25).toFixed(3)})`;
+        ctx.fillRect(d.x, d.y, d.size, d.size);
+      }
+
+      rafId = requestAnimationFrame(renderFX);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      } else if (!rafId) {
+        lastT = performance.now();
+        rafId = requestAnimationFrame(renderFX);
+      }
+    });
+
+    resize();
+    initMotes();
+    window.addEventListener("resize", resize);
+    rafId = requestAnimationFrame(renderFX);
+
+    // =========================================================================
+    // 2. WARM MECHANICAL SYNTH & SCREEN STATE MACHINE
+    // =========================================================================
+    const sStart = document.getElementById("startScreen");
+    const sTerm = document.getElementById("terminalScreen");
+    const sLost = document.getElementById("lostScreen");
+    const sReconn = document.getElementById("reconnectScreen");
+    const sFinal = document.getElementById("finalScreen");
+    const termCard = document.getElementById("terminalCard");
+    const tBox = document.getElementById("terminalBox");
+    const exitVeil = document.getElementById("exitVeil");
+
+    let audioCtx = null;
+    function playClick(freq = 360) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq + Math.random() * 50, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.038);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      } catch (_) {}
+    }
+
+    function switchScreen(el) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function typeMessage(str, onDone) {
+      tBox.innerHTML = "";
+      const cursor = document.createElement("span");
+      cursor.className = "cursor";
+
+      const nodes = [];
+      for (const ch of str) {
+        if (ch === "*") {
+          tBox.appendChild(document.createElement("br"));
+        } else {
+          const sp = document.createElement("span");
+          sp.style.opacity = "0";
+          sp.innerHTML = ch === " " ? "&nbsp;" : ch;
+          tBox.appendChild(sp);
+          nodes.push(sp);
+        }
+      }
+      if (tBox.firstChild) tBox.insertBefore(cursor, tBox.firstChild);
+      else tBox.appendChild(cursor);
+
+      let idx = 0;
+      function step() {
+        if (idx >= nodes.length) {
+          cursor.style.display = "none";
+          if (onDone) onDone();
+          return;
+        }
+        const n = nodes[idx++];
+        n.style.opacity = "1";
+        n.after(cursor);
+        playClick(340);
+        const val = n.textContent;
+        const delay = (val === "," || val === ".") ? 680 : (78 + Math.random() * 28);
+        setTimeout(step, delay);
+      }
+      setTimeout(step, 520);
+    }
+
+    // Phase 1 Trigger
+    let started = false;
+    sStart.addEventListener("click", () => {
+      if (started) return;
+      started = true;
+      haptic(18);
+
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (_) {}
+
+      document.getElementById("splitHearts").classList.add("merged");
+      document.getElementById("lblBeet").style.opacity = "0";
+      document.getElementById("lblAngry").style.opacity = "0";
+      document.getElementById("tapCue").style.opacity = "0";
+
+      // Smoothly shrink magnetic tether as hearts come together
+      const t0 = performance.now();
+      (function collapseTether(now) {
+        tetherStrength = Math.max(0, 1 - (now - t0) / 1900);
+        if (tetherStrength > 0) requestAnimationFrame(collapseTether);
+        else drawTetherArc = false;
+      })(t0);
+
+      setTimeout(() => {
+        sStart.classList.add("shake-hit");
+        spawnFusionShockwave();
+        haptic([25, 35, 50]);
+        document.getElementById("establishingText").style.opacity = "1";
+        playClick(480);
+        setTimeout(() => playClick(620), 110);
+
+        setTimeout(() => {
+          switchScreen(sTerm);
+          typeMessage(PART_1, triggerConnectionLost);
+        }, 1450);
+      }, 2100);
+    });
+
+    // Phase 2: Connection Lost -> Reconnecting -> Part 2
+    function triggerConnectionLost() {
+      setTimeout(() => {
+        termCard.style.opacity = "0";
+        setTimeout(() => {
+          glitchIntensity = 1;
+          haptic([55, 40, 80]);
+          switchScreen(sLost);
+
+          setTimeout(() => {
+            glitchIntensity = 0;
+            switchScreen(sReconn);
+            const fw = document.getElementById("fillWrapper");
+            fw.style.height = "0%";
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => { fw.style.height = "100%"; });
+            });
+
+            setTimeout(() => {
+              switchScreen(sTerm);
+              termCard.style.opacity = "1";
+              typeMessage(PART_2, () => {
+                setTimeout(() => {
+                  termCard.style.opacity = "0";
+                  setTimeout(() => switchScreen(sFinal), 750);
+                }, 1700);
+              });
+            }, 3400);
+          }, 2600);
+        }, 700);
+      }, 650);
+    }
+
+    // Phase 3: Cupid Arrow Strike -> Real Thanos Dust Disintegration -> continue.html
+    const floatContainer = document.getElementById("floatContainer");
+    const impactContainer = document.getElementById("impactContainer");
+    const emojiScene = document.getElementById("emojiScene");
+    const finalUiText = document.getElementById("finalUiText");
+    const arrows = document.querySelectorAll(".arrow-layer");
+
+    let finalStep = 0; // 0 = ready for rise+arrow, 1 = ready for Thanos dust, 2 = done
+
+    sFinal.addEventListener("click", () => {
+      if (finalStep === 0) {
+        finalStep = -1; // lock during animation
+        haptic(16);
+        finalUiText.style.opacity = "0";
+        floatContainer.classList.add("begin-float");
+
+        setTimeout(() => {
+          arrows.forEach((a) => a.classList.add("shoot"));
+          impactContainer.classList.add("hit");
+          spawnArrowImpactBurst();
+          haptic([35, 25, 65]);
+          playClick(240);
+
+          setTimeout(() => {
+            finalUiText.textContent = "Tap again";
+            finalUiText.style.opacity = "0.72";
+            finalStep = 1;
+          }, 950);
+        }, 1150);
+      } else if (finalStep === 1) {
+        finalStep = 2;
+        haptic([18, 30, 42]);
+        finalUiText.style.opacity = "0";
+
+        // Launch REAL 450-particle heart-shaped Thanos dust wind!
+        spawnThanosDust(emojiScene.getBoundingClientRect());
+        impactContainer.style.transition = "opacity 1.15s ease";
+        impactContainer.style.opacity = "0";
+
+        // No "The End" note — glide directly from Thanos dust into the memory text part (continue.html)
+        setTimeout(() => {
+          SiteSongAudio.fadeOut();
+          exitVeil.style.background = "#100209";
+          exitVeil.classList.add("active");
+          setTimeout(() => { window.location.href = NEXT_PAGE; }, 820);
+        }, 1650);
+      }
+    });
+
+    // =========================================================================
+    // CONTINUOUS SITE AUDIO (PART 1): until.mp3 (Pre-Trimmed Peak 0:00-1:47)
+    // Seamless across index.html -> surprise.html, fades cleanly into continue.html
+    // =========================================================================
+    const SiteSongAudio = (function initSiteUntilAudio() {
+      const TARGET_VOL = 0.58;
+      const IS_START = false;
+      const audio = document.getElementById("siteSongAudio");
+      if (!audio) return { saveForNext: () => "", fadeOut: () => {} };
+      audio.loop = true;
+
+      if (IS_START) {
+        try {
+          sessionStorage.removeItem("angrybird_until_time");
+          sessionStorage.removeItem("angrybird_until_stamp");
+          sessionStorage.removeItem("angrybird_bgm_time");
+          sessionStorage.removeItem("angrybird_bgm_stamp");
+        } catch (_) {}
+      }
+
+      function readResumeTime() {
+        if (IS_START) return 0;
+        const params = new URLSearchParams(window.location.search);
+        const q = parseFloat(params.get("u"));
+        let saved = NaN, stamp = NaN;
+        try {
+          saved = parseFloat(sessionStorage.getItem("angrybird_until_time"));
+          stamp = parseFloat(sessionStorage.getItem("angrybird_until_stamp"));
+        } catch (_) {}
+        if (isFinite(saved) && saved >= 0) {
+          const elapsed = isFinite(stamp) ? Math.min(3.5, Math.max(0, (Date.now() - stamp) / 1000)) : 0;
+          return saved + elapsed;
+        }
+        if (isFinite(q) && q >= 0) return q;
+        return 0;
+      }
+
+      let pendingTime = readResumeTime();
+      let isFadingOut = false;
+      let startedOnce = false;
+
+      function applyStart() {
+        if (pendingTime === null) return;
+        if (isFinite(audio.duration) && audio.duration > 1) {
+          const target = pendingTime % audio.duration;
+          try { audio.currentTime = target; } catch (_) {}
+          pendingTime = null;
+        }
+      }
+
+      function fadeIn() {
+        try {
+          audio.volume = 0.05;
+          const t0 = performance.now();
+          function step(now) {
+            if (isFadingOut || audio.paused) return;
+            const p = Math.min(1, (now - t0) / 800);
+            audio.volume = 0.05 + (TARGET_VOL - 0.05) * p;
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        } catch (_) {}
+      }
+
+      function removeUnlock() {
+        window.removeEventListener("pointerdown", onGesture, true);
+          window.removeEventListener("click", onGesture, true);
+        window.removeEventListener("keydown", onGesture, true);
+      }
+
+      function tryPlay(withFade = IS_START) {
+        if (isFadingOut) return;
+        applyStart();
+        const pr = audio.play();
+        if (pr && typeof pr.then === "function") {
+          pr.then(() => {
+            applyStart();
+            if (!startedOnce && withFade) fadeIn();
+            else audio.volume = TARGET_VOL;
+            startedOnce = true;
+            removeUnlock();
+          }).catch(() => {});
+        }
+      }
+
+      function onGesture() {
+        if (audio.paused && !isFadingOut) tryPlay(true);
+      }
+
+      window.addEventListener("pointerdown", onGesture, { capture: true, passive: true });
+      window.addEventListener("click", onGesture, { capture: true, passive: true });
+      window.addEventListener("keydown", onGesture, { capture: true, passive: true });
+
+      audio.addEventListener("loadedmetadata", () => {
+        applyStart();
+        if (audio.paused && !isFadingOut) tryPlay(IS_START);
+      });
+      audio.addEventListener("canplay", () => {
+        if (audio.paused && !isFadingOut) tryPlay(IS_START);
+      }, { once: true });
+      audio.addEventListener("ended", () => {
+        if (isFadingOut) return;
+        try { audio.currentTime = 0; } catch (_) {}
+        audio.play().catch(() => {});
+      });
+
+      function saveForNext() {
+        const cur = isFinite(audio.currentTime) && audio.currentTime >= 0 ? audio.currentTime : 0;
+        try {
+          sessionStorage.setItem("angrybird_until_time", cur.toFixed(2));
+          sessionStorage.setItem("angrybird_until_stamp", String(Date.now()));
+        } catch (_) {}
+        return cur.toFixed(2);
+      }
+
+      function fadeOut() {
+        isFadingOut = true;
+        removeUnlock();
+        try {
+          sessionStorage.removeItem("angrybird_until_time");
+          sessionStorage.removeItem("angrybird_until_stamp");
+        } catch (_) {}
+        if (audio.paused) return;
+        const startVol = audio.volume;
+        const t0 = performance.now();
+        function step(now) {
+          const p = Math.min(1, (now - t0) / 560);
+          audio.volume = Math.max(0, startVol * (1 - p));
+          if (p < 1) requestAnimationFrame(step);
+          else audio.pause();
+        }
+        requestAnimationFrame(step);
+      }
+
+      window.addEventListener("pagehide", () => {
+        if (!isFadingOut) saveForNext();
+      });
+
+      tryPlay(IS_START);
+      return { saveForNext, fadeOut, tryPlay };
+    })();
+
+
+  </script>
+</body>
+</html>
